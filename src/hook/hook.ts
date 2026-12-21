@@ -1,5 +1,6 @@
 import type { RpcodeEvent } from '../core/events.js'
 import { claudeCodeAdapter } from '../adapters/claude-code/index.js'
+import { codexAdapter } from '../adapters/codex/index.js'
 import type { AgentAdapter } from '../adapters/types.js'
 
 const MAX_STDIN_BYTES = 1024 * 1024
@@ -8,6 +9,8 @@ function adapterFor(agentId: string): AgentAdapter | null {
   switch (agentId) {
     case claudeCodeAdapter.id:
       return claudeCodeAdapter
+    case codexAdapter.id:
+      return codexAdapter
     default:
       return null
   }
