@@ -62,6 +62,18 @@ function parseArgs(args: string[]): { ok: true; value: InstallArgs } | { ok: fal
   return { ok: true, value }
 }
 
+function isTransientBinPath(path: string): boolean {
+  const normalized = path.replace(/\\/g, '/')
+  return normalized.includes('/_npx/') || normalized.includes('/node_modules/.bin/')
+}
+
+export function shouldInstallGlobal(ownPath: string, foundOnPath: string | null): boolean {
+  const owned = ownPath.replace(/\\/g, '/')
+  if (foundOnPath !== null && !isTransientBinPath(foundOnPath)) return false
+  if (!isTransientBinPath(owned) && owned.includes('/node_modules/rpcode/')) return false
+  return true
+}
+
 function ensureGlobalBinary(ui: Ui, env: NodeJS.ProcessEnv): boolean {
   if (
     env.RPCODE_NO_GLOBAL_INSTALL === '1' ||
@@ -71,10 +83,9 @@ function ensureGlobalBinary(ui: Ui, env: NodeJS.ProcessEnv): boolean {
     return true
   }
 
-  if (findBinary('rpcode', env, process.platform) !== null) return true
-
-  const ownPath = fileURLToPath(import.meta.url).replace(/\\/g, '/')
-  if (ownPath.includes('/node_modules/rpcode/')) return true
+  const foundOnPath = findBinary('rpcode', env, process.platform)
+  const ownPath = fileURLToPath(import.meta.url)
+  if (!shouldInstallGlobal(ownPath, foundOnPath)) return true
 
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
   const result = spawnSync(npm, ['install', '-g', 'rpcode'], {
