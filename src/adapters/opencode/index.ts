@@ -1,0 +1,22 @@
+import type { RpcodeEvent } from '../../core/events.js'
+import type { AgentAdapter, Detection, InstallContext, InstallResult } from '../types.js'
+import { detectOpencode } from './detect.js'
+import { installOpencode, uninstallOpencode } from './install.js'
+import { translateOpencode } from './translate.js'
+
+export const opencodeAdapter: AgentAdapter = {
+  id: 'opencode',
+  label: 'OpenCode',
+  detect(): Promise<Detection> {
+    return detectOpencode()
+  },
+  install(ctx: InstallContext): Promise<InstallResult> {
+    return installOpencode(ctx)
+  },
+  uninstall(ctx: InstallContext): Promise<void> {
+    return uninstallOpencode(ctx)
+  },
+  translate(payload: unknown): RpcodeEvent | null {
+    return translateOpencode(payload)
+  },
+}
