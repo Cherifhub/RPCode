@@ -1,0 +1,27 @@
+{
+  "name": "rpcode",
+  "version": "0.1.0",
+  "description": "Discord Rich Presence for coding agents",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "bin": {
+    "rpcode": "./dist/bin/rpcode.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
+  }
+}
