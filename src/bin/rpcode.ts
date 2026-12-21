@@ -1,16 +1,161 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-function version(): string {
-  const here = dirname(fileURLToPath(import.meta.url))
-  const pkg = JSON.parse(readFileSync(resolve(here, '../../package.json'), 'utf8')) as { version: string }
-  return pkg.version
+const HELP = `rpcode — Discord Rich Presence for coding agents
+
+Usage: rpcode <command> [options]
+
+Commands:
+  install [--agents a,b] [--dry-run]  Detect Agents and install rpcode hooks
+  uninstall [--purge]                 Remove rpcode hooks (and config/state with --purge)
+  status                              Show Daemon, config, and Agent install state
+  doctor                              Diagnose Agents, Daemon socket, and Discord IPC
+  on | off                            Enable or disable rpcode presence
+  hook <agent>                        Agent Hook entry point (reads JSON on stdin)
+  daemon                              Run the rpcode Daemon in the foreground
+  --version                           Print the rpcode version
+  --help                              Show this help
+`
+
+async function runHookCommand(agentId: string): Promise<number> {
+  try {
+    const [{ runHook }, { rpcodeSocketPath }, { sendEvent, ensureDaemon }] = await Promise.all([
+      import('../hook/hook.js'),
+      import('../lib/paths.js'),
+      import('../lib/socket-client.js'),
+    ])
+    const socketPath = rpcodeSocketPath(process.env, process.platform)
+
+    const spawnDaemon = (): void => {
+      try {
+        const binPath = fileURLToPath(new URL('./rpcode.js', import.meta.url))
+        const child = spawn(process.execPath, [binPath, 'daemon'], {
+          detached: true,
+          stdio: 'ignore',
+          env: process.env,
+          windowsHide: true,
+        })
+        child.on('error', () => {})
+        child.unref()
+      } catch {}
+    }
+
+    await runHook(agentId, process.stdin, async (event) => {
+      if (await sendEvent(socketPath, event)) return true
+      await ensureDaemon(socketPath, spawnDaemon)
+      return sendEvent(socketPath, event)
+    })
+  } catch {}
+  try {
+    process.stdout.write('{}\n')
+  } catch {}
+  return 0
 }
 
-if (process.argv.includes('--version')) {
-  console.log(version())
-} else {
-  console.log('rpcode — Discord Rich Presence for coding agents')
+async function runDaemonCommand(): Promise<number> {
+  const [{ loadConfig }, { rpcodeSocketPath }, { DiscordIpcClient }, { startDaemon }] =
+    await Promise.all([
+      import('../cli/shared.js'),
+      import('../lib/paths.js'),
+      import('../discord/ipc.js'),
+      import('../daemon/server.js'),
+    ])
+
+  const config = await loadConfig(process.env)
+  if (!config.enabled) return 0
+
+  const socketPath = rpcodeSocketPath(process.env, process.platform)
+  const discord = new DiscordIpcClient(config.clientId ?? '')
+  const daemon = await startDaemon({ config, discord, socketPath })
+
+  let exiting = false
+  const shutdown = (): void => {
+    if (exiting) return
+    exiting = true
+    void daemon.stop().finally(() => {
+      process.exitCode = 0
+    })
+  }
+  process.once('SIGTERM', shutdown)
+  process.once('SIGINT', shutdown)
+  return 0
 }
+
+async function main(): Promise<number> {
+  const args = process.argv.slice(2)
+  const command = args[0] ?? ''
+
+  if (command === '--version' || command === '-v' || command === 'version') {
+    const { getVersion } = await import('../cli/shared.js')
+    console.log(getVersion())
+    return 0
+  }
+
+  if (command === '--help' || command === '-h' || command === 'help' || command === '') {
+    console.log(HELP.trimEnd())
+    return command === '' ? 1 : 0
+  }
+
+  if (command === 'hook') {
+    try {
+      return await runHookCommand(args[1] ?? '')
+    } catch {
+      return 0
+    }
+  }
+
+  if (command === 'daemon') {
+    try {
+      return await runDaemonCommand()
+    } catch {
+      return 0
+    }
+  }
+
+  const rest = args.slice(1)
+
+  if (command === 'install') {
+    const [{ runInstall }, { createUi }] = await Promise.all([
+      import('../cli/install.js'),
+      import('../cli/ui.js'),
+    ])
+    return runInstall(rest, createUi(process.stdout.isTTY === true), process.env)
+  }
+
+  if (command === 'uninstall') {
+    const [{ runUninstall }, { createUi }] = await Promise.all([
+      import('../cli/uninstall.js'),
+      import('../cli/ui.js'),
+    ])
+    return runUninstall(rest, createUi(process.stdout.isTTY === true), process.env)
+  }
+
+  if (command === 'status') {
+    const { runStatus } = await import('../cli/status.js')
+    return runStatus(rest, process.env)
+  }
+
+  if (command === 'doctor') {
+    const { runDoctor } = await import('../cli/doctor.js')
+    return runDoctor(rest, process.env)
+  }
+
+  if (command === 'on' || command === 'off') {
+    const { runSetEnabled } = await import('../cli/status.js')
+    return runSetEnabled(command === 'on', rest, process.env)
+  }
+
+  console.log(`rpcode: unknown command "${command}" (run rpcode --help)`)
+  return 1
+}
+
+main()
+  .then((code) => {
+    process.exitCode = code
+  })
+  .catch((error) => {
+    const message = error instanceof Error ? error.message : String(error)
+    console.error(`rpcode: ${message}`)
+    process.exitCode = 1
+  })

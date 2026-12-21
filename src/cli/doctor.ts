@@ -1,0 +1,116 @@
+import { existsSync } from 'node:fs'
+import net from 'node:net'
+import { discordSocketCandidates } from '../discord/sockets.js'
+import { configPath, rpcodeSocketPath } from '../lib/paths.js'
+import { ADAPTERS, getVersion, isInstalled, loadConfig, probeDaemon } from './shared.js'
+
+function probePipe(socketPath: string, timeoutMs: number): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
+    let settled = false
+    let socket: net.Socket | null = null
+    let timer: NodeJS.Timeout | undefined
+
+    const finish = (ok: boolean): void => {
+      if (settled) return
+      settled = true
+      if (timer !== undefined) clearTimeout(timer)
+      if (socket !== null && !socket.destroyed) {
+        try {
+          socket.destroy()
+        } catch {}
+      }
+      resolve(ok)
+    }
+
+    timer = setTimeout(() => finish(false), Math.max(1, timeoutMs))
+    timer.unref?.()
+    try {
+      socket = net.createConnection(socketPath)
+    } catch {
+      finish(false)
+      return
+    }
+    socket.once('connect', () => finish(true))
+    socket.once('error', () => finish(false))
+    socket.once('close', () => {
+      if (!settled) finish(false)
+    })
+  })
+}
+
+async function findDiscordSocket(
+  candidates: string[],
+  platform: string,
+): Promise<string | null> {
+  if (platform !== 'win32') {
+    for (const candidate of candidates) {
+      try {
+        if (existsSync(candidate)) return candidate
+      } catch {}
+    }
+    return null
+  }
+
+  const results = await Promise.all(candidates.map((candidate) => probePipe(candidate, 150)))
+  const index = results.findIndex((found) => found)
+  return index === -1 ? null : candidates[index]
+}
+
+export async function runDoctor(
+  args: string[],
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<number> {
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log('Usage: rpcode doctor')
+    return 0
+  }
+
+  console.log(`rpcode ${getVersion()}`)
+  console.log(`Node: ${process.version}`)
+  console.log(`Config: ${configPath(env, process.platform)}`)
+
+  for (const adapter of ADAPTERS) {
+    try {
+      const detection = await adapter.detect()
+      const installed = await isInstalled(adapter, detection, env)
+      const signals =
+        detection.signals.length > 0
+          ? detection.signals.join(', ')
+          : 'no config directory or binary on PATH'
+      console.log(
+        `${adapter.label}: ${detection.detected ? 'detected' : 'not detected'} — ` +
+          `${installed ? 'installed' : 'not installed'} (${signals})`,
+      )
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      console.log(`${adapter.label}: error — ${message}`)
+    }
+  }
+
+  const socketPath = rpcodeSocketPath(env, process.platform)
+  const daemon = await probeDaemon(socketPath, 300)
+  console.log(`Daemon: ${daemon ? 'running' : 'not running'} (${socketPath})`)
+
+  try {
+    const config = await loadConfig(env)
+    const base = discordSocketCandidates(env, process.platform)
+    const override = config.discordIpcPath
+    const candidates =
+      override !== null && override.length > 0
+        ? [override, ...base.filter((candidate) => candidate !== override)]
+        : base
+    const found = await findDiscordSocket(candidates, process.platform)
+    if (found !== null) {
+      console.log(`Discord: found at ${found}`)
+    } else {
+      console.log(
+        'Discord: not found — start Discord desktop/Vesktop/Snap/Flatpak, or set DISCORD_IPC_PATH; browser Discord is unsupported',
+      )
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    console.log(`Discord: not found (${message}); browser Discord is unsupported`)
+  }
+
+  return 0
+}

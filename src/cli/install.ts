@@ -1,0 +1,191 @@
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import type { AgentAdapter, Detection } from '../adapters/types.js'
+import { findBinary } from '../lib/binary.js'
+import { rpcodeSocketPath } from '../lib/paths.js'
+import { ensureDaemon } from '../lib/socket-client.js'
+import {
+  ADAPTERS,
+  adapterContext,
+  ensureDefaultConfig,
+  loadConfig,
+  spawnDaemonProcess,
+} from './shared.js'
+import type { Ui } from './ui.js'
+
+interface InstallArgs {
+  agents: string[] | null
+  dryRun: boolean
+  help: boolean
+}
+
+function parseArgs(args: string[]): { ok: true; value: InstallArgs } | { ok: false; error: string } {
+  const value: InstallArgs = { agents: null, dryRun: false, help: false }
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index]
+    if (arg === '--dry-run') {
+      value.dryRun = true
+    } else if (arg === '--help' || arg === '-h') {
+      value.help = true
+    } else if (arg === '--agents' || arg.startsWith('--agents=')) {
+      let raw: string | undefined
+      if (arg === '--agents') {
+        raw = args[index + 1]
+        index += 1
+      } else {
+        raw = arg.slice('--agents='.length)
+      }
+      if (raw === undefined || raw.trim().length === 0) {
+        return { ok: false, error: 'rpcode: --agents needs a comma-separated list' }
+      }
+      const agents = raw
+        .split(',')
+        .map((part) => part.trim())
+        .filter((part) => part.length > 0)
+      if (agents.length === 0) {
+        return { ok: false, error: 'rpcode: --agents needs at least one Agent id' }
+      }
+      const validIds = new Set(ADAPTERS.map((adapter) => adapter.id))
+      for (const agent of agents) {
+        if (!validIds.has(agent)) {
+          return {
+            ok: false,
+            error: `rpcode: unknown Agent "${agent}". Valid Agents: ${ADAPTERS.map((a) => a.id).join(', ')}`,
+          }
+        }
+      }
+      value.agents = [...new Set(agents)]
+    } else {
+      return { ok: false, error: `rpcode: unknown option "${arg}"` }
+    }
+  }
+  return { ok: true, value }
+}
+
+function ensureGlobalBinary(ui: Ui, env: NodeJS.ProcessEnv): boolean {
+  if (
+    env.RPCODE_NO_GLOBAL_INSTALL === '1' ||
+    env.RPCODE_TEST_NO_GLOBAL === '1' ||
+    env.RPCODE_NO_GLOBAL_INSTALL === 'true'
+  ) {
+    return true
+  }
+
+  if (findBinary('rpcode', env, process.platform) !== null) return true
+
+  const ownPath = fileURLToPath(import.meta.url).replace(/\\/g, '/')
+  if (ownPath.includes('/node_modules/rpcode/')) return true
+
+  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
+  const result = spawnSync(npm, ['install', '-g', 'rpcode'], {
+    stdio: 'inherit',
+    env,
+    windowsHide: true,
+    shell: process.platform === 'win32',
+  })
+  if (result.error !== undefined || result.status !== 0) {
+    ui.note('Could not install rpcode globally. Run: npm install -g rpcode')
+    return false
+  }
+  return true
+}
+
+export async function runInstall(
+  args: string[],
+  ui: Ui,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<number> {
+  const parsed = parseArgs(args)
+  if (!parsed.ok) {
+    ui.note(parsed.error)
+    return 1
+  }
+  if (parsed.value.help) {
+    ui.note(
+      'Usage: rpcode install [--agents claude-code,codex,opencode] [--dry-run]\n' +
+        'Detects supported Agents and installs rpcode hooks for all of them.',
+    )
+    return 0
+  }
+
+  const { agents, dryRun } = parsed.value
+  ui.intro(dryRun ? 'rpcode install --dry-run' : 'rpcode install')
+
+  if (!dryRun && !ensureGlobalBinary(ui, env)) {
+    ui.outro('Install aborted')
+    return 1
+  }
+
+  const records: Array<{ adapter: AgentAdapter; detection: Detection }> = await Promise.all(
+    ADAPTERS.map(async (adapter) => ({ adapter, detection: await adapter.detect() })),
+  )
+  const selected = records.filter(
+    (record) => agents === null || agents.includes(record.adapter.id),
+  )
+
+  if (dryRun) {
+    const lines = selected.map(({ adapter, detection }) => {
+      const status = detection.detected
+        ? `detected (${detection.signals.join(', ')}) → would install`
+        : 'not detected → would skip'
+      return `- ${adapter.label}: ${status}`
+    })
+    lines.push('- Config: would create if missing')
+    lines.push('- Daemon: would start in background')
+    ui.note(lines.join('\n'), 'Dry run')
+    ui.outro('Dry run complete; nothing was changed')
+    return 0
+  }
+
+  let failures = 0
+  const installedLabels: string[] = []
+  const notes: string[] = []
+
+  for (const { adapter, detection } of selected) {
+    if (!detection.detected) continue
+    try {
+      await ui.task(`Installing ${adapter.label}`, async () => {
+        const result = await adapter.install(adapterContext(adapter, env, false))
+        for (const note of result.notes) {
+          if (!notes.includes(note)) notes.push(note)
+        }
+        return result.configPath
+      })
+      installedLabels.push(adapter.label)
+    } catch {
+      failures += 1
+    }
+  }
+
+  if (installedLabels.length === 0 && failures === 0) {
+    ui.note('No supported Agents detected. Install OpenCode, Claude Code, or Codex and re-run.')
+  }
+
+  await ensureDefaultConfig(env)
+
+  const config = await loadConfig(env)
+  if (!config.enabled) {
+    ui.note('rpcode is disabled in config; Daemon not started.')
+  } else {
+    const socketPath = rpcodeSocketPath(env, process.platform)
+    const started = await ensureDaemon(socketPath, () => spawnDaemonProcess(env))
+    if (started) {
+      ui.success('Daemon running')
+    } else {
+      ui.note(`Daemon did not start; inspect the socket path ${socketPath} with rpcode doctor.`)
+    }
+  }
+
+  if (installedLabels.includes('Claude Code')) {
+    notes.push('Claude Code: approve the workspace trust prompt on first launch so Hooks can run.')
+  }
+  if (installedLabels.includes('OpenCode')) {
+    notes.push('OpenCode: the rpcode plugin loads automatically on the next start.')
+  }
+  if (notes.length > 0) {
+    ui.note(notes.join('\n'), 'Next steps')
+  }
+
+  ui.outro(failures > 0 ? 'Finished with errors' : 'Done')
+  return failures > 0 ? 1 : 0
+}
