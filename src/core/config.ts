@@ -1,0 +1,64 @@
+export interface RpcodeConfig {
+  enabled: boolean
+  clientId: string | null
+  discordIpcPath: string | null
+  shareProject: boolean
+  shareModel: boolean
+  shareTool: boolean
+  staleMinutes: number
+}
+
+export const DEFAULT_CONFIG: RpcodeConfig = Object.freeze({
+  enabled: true,
+  clientId: null,
+  discordIpcPath: null,
+  shareProject: false,
+  shareModel: false,
+  shareTool: false,
+  staleMinutes: 10,
+})
+
+function asRecord(raw: unknown): Record<string, unknown> {
+  return raw !== null && typeof raw === 'object' && !Array.isArray(raw)
+    ? (raw as Record<string, unknown>)
+    : {}
+}
+
+function bool(value: unknown, fallback: boolean): boolean {
+  return typeof value === 'boolean' ? value : fallback
+}
+
+function nonEmpty(value: unknown): string | null {
+  return typeof value === 'string' && value.length > 0 ? value : null
+}
+
+function positiveMinutes(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : fallback
+}
+
+export function resolveConfig(
+  raw: unknown,
+  env: Record<string, string | undefined> = {},
+): RpcodeConfig {
+  const input = asRecord(raw)
+
+  let enabled = bool(input.enabled, DEFAULT_CONFIG.enabled)
+  if (env.RPCODE_DISABLED === '1') enabled = false
+
+  const clientId =
+    nonEmpty(env.RPCODE_CLIENT_ID) ?? nonEmpty(input.clientId) ?? DEFAULT_CONFIG.clientId
+  const discordIpcPath =
+    nonEmpty(env.DISCORD_IPC_PATH) ??
+    nonEmpty(input.discordIpcPath) ??
+    DEFAULT_CONFIG.discordIpcPath
+
+  return {
+    enabled,
+    clientId,
+    discordIpcPath,
+    shareProject: bool(input.shareProject, DEFAULT_CONFIG.shareProject),
+    shareModel: bool(input.shareModel, DEFAULT_CONFIG.shareModel),
+    shareTool: bool(input.shareTool, DEFAULT_CONFIG.shareTool),
+    staleMinutes: positiveMinutes(input.staleMinutes, DEFAULT_CONFIG.staleMinutes),
+  }
+}
