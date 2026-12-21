@@ -1,0 +1,11 @@
+{
+  "id": "evt_005",
+  "created": 1797900000005,
+  "type": "session.idle",
+  "location": {
+    "directory": "/home/alice/projects/demo-app"
+  },
+  "data": {
+    "sessionID": "ses_opencode-1"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "session_id": "claude-ses-1",
+  "transcript_path": "/home/alice/.claude/projects/-home-alice-projects-demo-app/claude-ses-1.jsonl",
+  "cwd": "/home/alice/projects/demo-app",
+  "permission_mode": "default",
+  "hook_event_name": "Stop",
+  "stop_hook_active": false,
+  "last_assistant_message": "Added the health check endpoint."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "evt_006",
+  "created": 1797900000006,
+  "type": "session.deleted",
+  "durable": {
+    "aggregateID": "ses_opencode-1",
+    "seq": 6,
+    "version": 2
+  },
+  "location": {
+    "directory": "/home/alice/projects/demo-app"
+  },
+  "data": {
+    "sessionID": "ses_opencode-1"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "evt_003",
+  "created": 1797900000003,
+  "type": "session.tool.input.started",
+  "durable": {
+    "aggregateID": "ses_opencode-1",
+    "seq": 3,
+    "version": 1
+  },
+  "location": {
+    "directory": "/home/alice/projects/demo-app"
+  },
+  "data": {
+    "sessionID": "ses_opencode-1",
+    "assistantMessageID": "msg_opencode-1",
+    "id": "tool_opencode_01",
+    "name": "bash"
+  }
+}

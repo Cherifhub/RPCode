@@ -1,0 +1,7 @@
+{
+  "session_id": "claude-ses-1",
+  "transcript_path": "/home/alice/.claude/projects/-home-alice-projects-demo-app/claude-ses-1.jsonl",
+  "cwd": "/home/alice/projects/demo-app",
+  "hook_event_name": "SessionEnd",
+  "reason": "other"
+}

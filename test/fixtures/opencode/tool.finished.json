@@ -1,0 +1,25 @@
+{
+  "id": "evt_004",
+  "created": 1797900000004,
+  "type": "session.tool.success",
+  "durable": {
+    "aggregateID": "ses_opencode-1",
+    "seq": 4,
+    "version": 2
+  },
+  "location": {
+    "directory": "/home/alice/projects/demo-app"
+  },
+  "data": {
+    "sessionID": "ses_opencode-1",
+    "assistantMessageID": "msg_opencode-1",
+    "id": "tool_opencode_01",
+    "content": [
+      {
+        "type": "text",
+        "text": "ok"
+      }
+    ],
+    "executed": true
+  }
+}

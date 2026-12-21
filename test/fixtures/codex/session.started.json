@@ -1,0 +1,9 @@
+{
+  "session_id": "thr_codex-ses-1",
+  "transcript_path": "/home/alice/.codex/sessions/2026/12/21/rollout-codex-ses-1.jsonl",
+  "cwd": "/home/alice/projects/demo-app",
+  "hook_event_name": "SessionStart",
+  "model": "gpt-5.2-codex",
+  "source": "startup",
+  "permission_mode": "default"
+}
