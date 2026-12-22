@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/rpcode.png" width="128" height="128" alt="rpcode logo">
+</p>
+
 # rpcode
 
 **Discord Rich Presence for coding agents.** Show what your coding Agent is doing — live — on your Discord profile.
