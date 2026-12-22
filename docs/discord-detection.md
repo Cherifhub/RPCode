@@ -29,15 +29,15 @@ the IPC handshake wins. Browser Discord exposes no local IPC socket and is unsup
 ## S1 status: live handshake pending
 
 The protocol is a local unauthenticated IPC handshake (`{v:1, client_id}`) followed by
-`SET_ACTIVITY`. The endpoint was confirmed present above, but the live handshake and
-`SET_ACTIVITY` were **not** run: this session has no maintainer-owned Discord
-application client ID, and changing the user's visible Discord status requires that
-app. Before release the maintainer must:
+`SET_ACTIVITY`. The endpoint was confirmed present above. The maintainer created the
+`RPCode` Discord application (ID `1584839578198482977`), uploaded the four art assets,
+and set `DEFAULT_CLIENT_ID` to that ID. The live handshake and `SET_ACTIVITY` have
+**not** been run yet because they change the user's visible Discord status. Before
+release the maintainer must:
 
-1. Create the `rpcode` Discord application and record its client ID as the default.
-2. Connect from a Discord account that is **not** on the app's tester list.
-3. Send one Playing activity and clear it.
-4. Record the result here.
+1. Connect from a Discord account that is **not** on the app's tester list.
+2. Send one Playing activity and clear it.
+3. Record the result here.
 
 If Discord rejects a non-tester with error `4006`, keep the shipped default but document
 the per-user `clientId` / `RPCODE_CLIENT_ID` override as the fallback (decision E1 note).

@@ -81,7 +81,7 @@ TypeScript compiles `src/` to `dist/` (`npm run build`); users receive compiled 
 
 Framing is opcode `u32 LE` + length `u32 LE` + JSON payload. Handshake opcode `0`: `{"v":1,"client_id":"…"}`; success is FRAME opcode `1` with a `READY` dispatch. `SET_ACTIVITY` sends `{cmd, args:{pid, activity}, nonce}`; clearing sends `activity: null`. Discovery order and client directories are documented in `docs/discord-detection.md`. Browser Discord exposes no local IPC socket and is unsupported; `doctor` says so plainly.
 
-The built-in Discord application client ID is a maintainer release input (`DEFAULT_CONFIG.clientId`). Users can override with config `clientId` or `RPCODE_CLIENT_ID`; IPC socket override is config `discordIpcPath` or `DISCORD_IPC_PATH`.
+The built-in Discord application client ID is `DEFAULT_CLIENT_ID = 1584839578198482977` (`DEFAULT_CONFIG.clientId`). Users can override with config `clientId` or `RPCODE_CLIENT_ID`; IPC socket override is config `discordIpcPath` or `DISCORD_IPC_PATH`.
 
 ## Adapters (v1)
 
@@ -125,6 +125,6 @@ Implemented and verified locally:
 
 Open release gates (maintainer; not code blockers for CI):
 
-- **S1 live Discord IPC** — needs a maintainer-owned Discord application and its client ID. No client ID existed at implementation time, so `DEFAULT_CONFIG.clientId` remains `null`; without an ID (or `RPCODE_CLIENT_ID`/config override) the Daemon cannot complete a real Discord handshake. Needs an unauthenticated `SET_ACTIVITY` check from a non-tester account on the maintainer's Linux machine, recording discovered socket paths in `docs/discord-detection.md`.
+- **S1 live Discord IPC** — the maintainer created the `RPCode` Discord application (ID `1584839578198482977`) and uploaded all four art assets; `DEFAULT_CLIENT_ID` now points to it. Still needs a live unauthenticated `SET_ACTIVITY` check from a non-tester account on the maintainer's Linux machine, recording discovered socket paths in `docs/discord-detection.md`.
 - **S3 live Claude Code / Codex Hook capture** — the `claude` and `codex` binaries were absent on the implementation machine, so translators are pinned to documented payloads and synthetic fixtures rather than live captures. Verify real Hook payloads before/at release and update fixtures/tests if fields differ.
-- **Publish and assets** — upload Discord art assets per `assets/README.md`, set the built-in client ID, publish npm package (D1 name attempt), create GitHub release. These require explicit maintainer approval; no telemetry will ever be added (non-goal).
+- **Publish** — publish npm package (D1 name attempt) and create the GitHub release after S1 and S3 pass. These require explicit maintainer approval; no telemetry will ever be added (non-goal).

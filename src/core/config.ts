@@ -8,9 +8,11 @@ export interface RpcodeConfig {
   staleMinutes: number
 }
 
+export const DEFAULT_CLIENT_ID = '1584839578198482977'
+
 export const DEFAULT_CONFIG: RpcodeConfig = Object.freeze({
   enabled: true,
-  clientId: null,
+  clientId: DEFAULT_CLIENT_ID,
   discordIpcPath: null,
   shareProject: false,
   shareModel: false,

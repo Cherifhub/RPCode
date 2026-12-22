@@ -1,11 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DEFAULT_CONFIG, resolveConfig } from '../../dist/core/config.js'
+import { DEFAULT_CLIENT_ID, DEFAULT_CONFIG, resolveConfig } from '../../dist/core/config.js'
 
 test('DEFAULT_CONFIG is privacy-first and stable', () => {
+  assert.equal(DEFAULT_CLIENT_ID, '1584839578198482977')
   assert.deepEqual(DEFAULT_CONFIG, {
     enabled: true,
-    clientId: null,
+    clientId: DEFAULT_CLIENT_ID,
     discordIpcPath: null,
     shareProject: false,
     shareModel: false,

@@ -1,16 +1,25 @@
 <p align="center">
-  <img src="assets/rpcode.png" width="128" height="128" alt="rpcode logo">
+  <img src="assets/rpcode.png" width="128" height="128" alt="RPCode logo">
 </p>
 
-# rpcode
+<h1 align="center">RPCode</h1>
 
-**Discord Rich Presence for coding agents.** Show what your coding Agent is doing — live — on your Discord profile.
+<p align="center">
+  <strong>Discord Rich Presence for coding Agents.</strong><br>
+  Show what your coding Agent is doing — live — on your Discord profile.
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/rpcode"><img src="https://img.shields.io/npm/v/rpcode" alt="npm version"></a>
+  <a href="https://github.com/Cherifhub/rpcode/actions/workflows/ci.yml"><img src="https://github.com/Cherifhub/rpcode/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/rpcode" alt="MIT license"></a>
+</p>
 
 ```bash
 npx rpcode install
 ```
 
-One command detects every supported Agent installed on your machine and sets rpcode up for all of them. No questions, no accounts, no telemetry.
+One command detects every supported Agent on your machine and sets RPCode up for all of them. No questions, no account, no telemetry.
 
 ```text
 rpcode install
@@ -25,36 +34,39 @@ OpenCode: the rpcode plugin loads automatically on the next start.
 Done
 ```
 
-*(Plain output shown; in a terminal rpcode uses Clack intro, spinner, success, and note visuals with the same information.)*
+*Plain output shown. In a terminal, RPCode uses Clack intro, spinner, success, and note visuals with the same information.*
 
 ## What you get
 
 A small Discord **Card** on your profile:
 
-- The Agent name (`Claude Code`, `Codex`, or `OpenCode`)
+- The Agent name: `Claude Code`, `Codex`, or `OpenCode`
 - The current status: `Ready`, `Thinking`, `Working`, or `Idle`
 - Elapsed time since the Session started
-- Small rpcode logo
+- The RPCode logo
 
-If you use several Agents or Sessions at once, the newest Event wins — no flapping between Cards. When all Agents go quiet, the Card clears after 10 minutes by default, even if an Agent was killed without ending its Session cleanly.
+If you use several Agents or Sessions at once, the newest Event wins, so the Card does not flap between them. When every Agent goes quiet, the Card clears after 10 minutes by default — even if an Agent was killed without ending its Session cleanly.
 
 ## Privacy first
 
-rpcode runs entirely on your machine. It sends nothing to any rpcode server and collects no analytics, crashes, or usage data. The only network-adjacent socket is your **local** Discord IPC socket.
+RPCode runs entirely on your machine. It sends nothing to an RPCode server and collects no analytics, crashes, or usage data. The only network-adjacent socket is your **local** Discord IPC socket.
 
-By default the Card shows **only** the Agent, status, and elapsed time. rpcode never sends prompts, responses, file contents, code, transcripts, or AI-generated summaries. Optional sharing toggles — all **off** by default:
+By default the Card shows **only** the Agent, status, and elapsed time. RPCode never sends prompts, responses, file contents, code, transcripts, or AI-generated summaries.
 
-| Setting | Default | What it would add to the Card |
+Optional sharing toggles — all **off** by default:
+
+| Setting | Default | What it adds to the Card |
 |---|---|---|
 | `shareProject` | `false` | Project folder **basename only** (never a full path) |
 | `shareModel` | `false` | Model id (for example `claude-sonnet-4-5`) |
-| `shareTool` | `false` | Tool name currently in use |
+| `shareTool` | `false` | Name of the tool currently in use |
 
 The Daemon drops these fields at ingest unless the matching toggle is enabled.
 
-## Supported Agents and Discord clients
+## Requirements and supported Agents
 
-Requires **Node.js `>=20.12.0`** and a local **Discord desktop** client (browser Discord exposes no IPC and is unsupported).
+- **Node.js `>=20.12.0`**
+- A local **Discord desktop** client. Browser Discord exposes no IPC and is not supported.
 
 | Agent | Official Discord desktop (Linux / macOS / Windows) | Snap | Flatpak | Vesktop |
 |---|---|---|---|---|
@@ -62,35 +74,75 @@ Requires **Node.js `>=20.12.0`** and a local **Discord desktop** client (browser
 | **Claude Code** | ✅ | ✅ | ✅ | ✅ |
 | **Codex** | ✅ | ✅ | ✅ | ✅ |
 
-Snap and Flatpak packages of Discord run on Linux only. Windows uses Discord named pipes. rpcode also checks common Snap, Flatpak, and Vesktop socket locations and lets `doctor` show exactly where it looked. Browser Discord is not supported because it has no local IPC socket.
+Snap and Flatpak packages of Discord run on Linux only. Windows uses Discord named pipes. RPCode also checks common Snap, Flatpak, and Vesktop socket locations, and `doctor` shows exactly where it looked.
 
-Phase 2 Adapters (Cursor, Antigravity, Gemini CLI) are not part of v1.
+> [!NOTE]
+> Browser Discord is not supported because it has no local IPC socket. Phase 2 Adapters (Cursor, Antigravity, Gemini CLI) are not part of v1.
 
-### Per-Agent next steps after install
+## Install
 
-- **Claude Code** — rpcode merges command Hooks into `~/.claude/settings.json` (preserving your existing entries and writing a `.rpcode-bak.<timestamp>` backup first). Approve the workspace trust prompt on first launch so Hooks can run.
-- **Codex** — rpcode merges command Hooks into `~/.codex/hooks.json` (or `$CODEX_HOME/hooks.json`). Run `/hooks` and trust rpcode. The Hook command string is frozen, so trust survives rpcode upgrades.
-- **OpenCode V2** — rpcode copies its plugin to `$XDG_CONFIG_HOME/opencode/plugins/rpcode/` (default `~/.config/opencode/plugins/rpcode/`). OpenCode loads it automatically on the next start. OpenCode V1 is not supported.
+```bash
+npx rpcode install
+```
 
-The Daemon starts in the background on demand (from `install` or the first Hook/plugin Event). If Discord is not running yet, the Daemon stays silent and rescans for Discord every 30 seconds — Presence appears as soon as Discord starts.
+`install` detects every supported Agent, merges the RPCode Hook or plugin into each detected Agent, writes default config if missing, and starts the Daemon.
+
+### Per-Agent next steps
+
+- **Claude Code** — RPCode merges command Hooks into `~/.claude/settings.json`, preserves your existing entries, and writes a `.rpcode-bak.<timestamp>` backup first. Approve the workspace trust prompt on first launch so Hooks can run.
+- **Codex** — RPCode merges command Hooks into `~/.codex/hooks.json` (or `$CODEX_HOME/hooks.json`). Run `/hooks` and trust RPCode. The Hook command string is frozen, so trust survives RPCode upgrades.
+- **OpenCode V2** — RPCode copies its plugin to `$XDG_CONFIG_HOME/opencode/plugins/rpcode/` (default `~/.config/opencode/plugins/rpcode/`). OpenCode loads it automatically on the next start. OpenCode V1 is not supported.
+
+The Daemon starts in the background on demand, from `install` or the first Hook/plugin Event. If Discord is not running yet, the Daemon stays silent and rescans for Discord every 30 seconds; Presence appears as soon as Discord starts.
+
+Install needs the `rpcode` command on your `PATH` so Hooks can call it later. If it is not there, `install` runs `npm install -g rpcode` for you. If that fails, it stops with instructions instead of writing broken Hooks. Set `RPCODE_NO_GLOBAL_INSTALL=1` to skip this step (useful for development and tests).
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npx rpcode install` | Ensure the `rpcode` binary, detect all Agents, install rpcode for each detected Agent, write default config if missing, start the Daemon |
-| `npx rpcode install --dry-run` | Show what would be detected/installed without changing files or starting the Daemon |
+| `npx rpcode install` | Ensure the `rpcode` binary, detect all Agents, install RPCode for each detected Agent, write default config if missing, start the Daemon |
+| `npx rpcode install --dry-run` | Show what would be detected and installed without changing files or starting the Daemon |
 | `npx rpcode install --agents claude-code,codex` | Limit installation to specific Agent ids |
-| `npx rpcode uninstall` | Remove only rpcode entries/plugin folder; stop the Daemon. Existing user Hooks and plugins are preserved |
-| `npx rpcode uninstall --purge` | Also delete rpcode config and runtime state |
+| `npx rpcode uninstall` | Remove only RPCode entries and the plugin folder; stop the Daemon. Existing user Hooks and plugins are preserved |
+| `npx rpcode uninstall --purge` | Also delete RPCode config and runtime state |
 | `npx rpcode status` | Show Daemon state, config path, and per-Agent detected/installed state |
 | `npx rpcode doctor` | Diagnose Agents, installation state, Daemon socket, and Discord IPC discovery |
-| `npx rpcode off` / `npx rpcode on` | Disable rpcode (stops the Daemon and clears Presence) or re-enable it |
+| `npx rpcode off` / `npx rpcode on` | Disable RPCode (stops the Daemon and clears Presence) or re-enable it |
 | `npx rpcode --version` / `--help` | Version and usage |
 
-Install needs the `rpcode` command on your `PATH` for Hooks to call later. If it is not there, `install` runs `npm install -g rpcode` for you; if that fails it stops with instructions instead of writing broken Hooks. Set `RPCODE_NO_GLOBAL_INSTALL=1` to skip this step (used for development/tests).
+## Configuration
 
-## Troubleshooting with `doctor`
+Config lives at `$XDG_CONFIG_HOME/rpcode/config.json` (default `~/.config/rpcode/config.json`) on Linux and macOS, and `%APPDATA%\rpcode\config.json` on Windows.
+
+```json
+{
+  "enabled": true,
+  "clientId": "1584839578198482977",
+  "discordIpcPath": null,
+  "shareProject": false,
+  "shareModel": false,
+  "shareTool": false,
+  "staleMinutes": 10
+}
+```
+
+`clientId` is the public Discord application ID used for Presence. The built-in value works for normal use. Set your own only if you run a fork or a private Discord application.
+
+Environment overrides:
+
+| Variable | Effect |
+|---|---|
+| `RPCODE_CLIENT_ID` | Overrides `clientId` (use your own Discord application ID) |
+| `DISCORD_IPC_PATH` | Overrides Discord IPC socket discovery |
+| `RPCODE_DISABLED=1` | Disables RPCode without editing config |
+| `RPCODE_NO_GLOBAL_INSTALL=1` | Skips the automatic global npm install step in `install` |
+
+The Daemon reads config when it starts. After editing config, restart it with `rpcode off` and then `rpcode on`, or let the next Agent Event start it.
+
+## Troubleshooting
+
+Start with:
 
 ```bash
 npx rpcode doctor
@@ -102,6 +154,7 @@ Example output:
 rpcode 0.1.0
 Node: v22.12.0
 Config: /home/you/.config/rpcode/config.json
+Client ID: configured
 Claude Code: detected — installed (config directory /home/you/.claude)
 Codex: detected — installed (config directory /home/you/.codex)
 OpenCode: detected — installed (config directory /home/you/.config/opencode, binary /home/you/.opencode/bin/opencode)
@@ -111,40 +164,12 @@ Discord: found at /run/user/1000/discord-ipc-0
 
 Common findings:
 
-- **`Discord: not found`** — start the Discord desktop app (or Vesktop/Snap/Flatpak). Browser Discord is unsupported. If Discord is running and you use a custom install, set `DISCORD_IPC_PATH` or `discordIpcPath` in config.
-- **Codex Hooks do not fire** — run `/hooks` in Codex and trust rpcode.
-- **Claude Code Hooks do not fire** — approve the workspace trust prompt on first launch and check that `~/.claude/settings.json` still contains the rpcode Hook entries.
-- **OpenCode is not detected** — rpcode supports OpenCode **V2 only**; check that `opencode` is on `PATH` or `$XDG_CONFIG_HOME/opencode/` exists, then restart OpenCode after install.
-- **Daemon not running** — check `rpcode status`; `rpcode off` disables rpcode, and `rpcode on` (or the next Agent Event) brings it back. A corrupt Agent config file aborts only that Agent and leaves the file untouched, while other Agents still install.
-- **Presence disappeared** — after 10 quiet minutes without Events the Card clears by design. Override with `staleMinutes` in config.
-- **No Presence with a custom build** — the built-in Discord application client ID is maintainer-supplied; until it is configured, set `RPCODE_CLIENT_ID` or `clientId` to your own Discord application ID.
-
-## Configuration
-
-Config lives at `$XDG_CONFIG_HOME/rpcode/config.json` (default `~/.config/rpcode/config.json`) on Linux/macOS, and `%APPDATA%\rpcode\config.json` on Windows.
-
-```json
-{
-  "enabled": true,
-  "clientId": null,
-  "discordIpcPath": null,
-  "shareProject": false,
-  "shareModel": false,
-  "shareTool": false,
-  "staleMinutes": 10
-}
-```
-
-Environment overrides:
-
-| Variable | Effect |
-|---|---|
-| `RPCODE_CLIENT_ID` | Overrides `clientId` (use your own Discord application ID) |
-| `DISCORD_IPC_PATH` | Overrides Discord IPC socket discovery |
-| `RPCODE_DISABLED=1` | Disables rpcode without editing config |
-| `RPCODE_NO_GLOBAL_INSTALL=1` | Skips the automatic global npm install step in `install` |
-
-The Daemon reads config when it starts. After editing config, restart it (for example `rpcode off` then `rpcode on`, with the next Agent Event starting the Daemon).
+- **`Discord: not found`** — start the Discord desktop app, Vesktop, Snap, or Flatpak. Browser Discord is unsupported. For a custom install, set `DISCORD_IPC_PATH` or `discordIpcPath` in config.
+- **Codex Hooks do not fire** — run `/hooks` in Codex and trust RPCode.
+- **Claude Code Hooks do not fire** — approve the workspace trust prompt on first launch and check that `~/.claude/settings.json` still contains the RPCode Hook entries.
+- **OpenCode is not detected** — RPCode supports OpenCode **V2 only**. Check that `opencode` is on `PATH` or `$XDG_CONFIG_HOME/opencode/` exists, then restart OpenCode after install.
+- **Daemon not running** — check `rpcode status`. `rpcode off` disables RPCode; `rpcode on` or the next Agent Event brings it back. A corrupt Agent config aborts only that Agent and leaves the file untouched while other Agents still install.
+- **Presence disappeared** — after 10 quiet minutes without Events the Card clears by design. Override this with `staleMinutes` in config.
 
 ## How it works
 
@@ -155,9 +180,9 @@ OpenCode V2 plugin ──┘                └── Card builder (pure, in cor
 ```
 
 - Thin per-Agent **Adapters** translate Agent payloads into one normalized **Event**.
-- A single **Daemon** owns the local rpcode socket, the Session table, the Card builder, and the one Discord IPC connection.
+- A single **Daemon** owns the local RPCode socket, the Session table, the Card builder, and the one Discord IPC connection.
 - Hooks and the OpenCode plugin talk to the Daemon over a local socket (Windows named pipe), with no TCP ports.
-- rpcode is written in TypeScript and ships compiled JavaScript in `dist/`; the only runtime npm dependency is `@clack/prompts`, imported only by the CLI visuals and never by Hook/Daemon hot paths.
+- RPCode is written in TypeScript and ships compiled JavaScript in `dist/`. The only runtime npm dependency is `@clack/prompts`, imported only by the CLI visuals and never by Hook, Daemon, or Discord hot paths.
 
 More detail: [docs/architecture.md](docs/architecture.md) · Agent findings: [docs/agents/claude-code.md](docs/agents/claude-code.md), [docs/agents/codex.md](docs/agents/codex.md), [docs/agents/opencode.md](docs/agents/opencode.md) · Discord sockets: [docs/discord-detection.md](docs/discord-detection.md).
 
@@ -169,19 +194,23 @@ npm run build
 npm test
 ```
 
-Tests use Node's built-in `node:test` against the compiled `dist/` output, with a fake Discord IPC server for integration tests. There is no test dependency on the network. `npm pack --dry-run` shows the published tarball (only `dist/`, the OpenCode plugin source files it loads, `package.json`, `README.md`, and `LICENSE`).
+Tests use Node's built-in `node:test` against the compiled `dist/` output, with a fake Discord IPC server for integration tests. They need no network and no real Discord account. `npm pack --dry-run` shows the published tarball: only `dist/`, the OpenCode plugin source files it loads, `package.json`, `README.md`, and `LICENSE`.
 
-### Maintainer Discord asset checklist
+See [AGENTS.md](AGENTS.md) for coding-agent conventions and [GLOSSARY.md](GLOSSARY.md) for the project vocabulary.
 
-Discord Rich Presence assets are uploaded to the rpcode Discord application; keys are lowercase and must match exactly:
+### Maintainer release checklist
 
-- [ ] `claude-code` — Claude Code Agent icon, 1024×1024 PNG
-- [ ] `codex` — Codex Agent icon, 1024×1024 PNG
-- [ ] `opencode` — OpenCode Agent icon, 1024×1024 PNG
-- [ ] `rpcode` — rpcode logo, 1024×1024 PNG
+Discord Rich Presence assets are uploaded to the RPCode Discord application. Keys are lowercase and must match exactly:
 
-See [assets/README.md](assets/README.md) for the full upload checklist and verification steps. Publishing the npm package, setting the built-in Discord application client ID, and uploading assets are maintainer release steps; see [docs/architecture.md](docs/architecture.md#current-state--release-gates).
+- [x] `rpcode` — RPCode logo, 1024×1024 PNG
+- [x] `claude-code` — Claude Code Agent icon, 1024×1024 PNG
+- [x] `codex` — Codex Agent icon, 1024×1024 PNG
+- [x] `opencode` — OpenCode Agent icon, 1024×1024 PNG
 
-## License
+See [assets/README.md](assets/README.md) for the full checklist, asset sources, and verification steps. Publishing the npm package and creating the GitHub release are maintainer release steps; see [docs/architecture.md](docs/architecture.md#current-state--release-gates).
 
-MIT. rpcode is an independent project and is not affiliated with, sponsored by, or endorsed by Anthropic (Claude Code), OpenAI (Codex), OpenCode, or Discord. All product and company names are trademarks of their respective owners.
+## Disclaimer
+
+RPCode is an independent open-source project. RPCode is not affiliated with, sponsored by, or endorsed by Anthropic, OpenAI, Anomaly/OpenCode, or Discord Inc. Claude Code, Codex, OpenCode, Discord, Clyde, and related names and logos belong to their respective owners and are used only to identify the corresponding product or Agent.
+
+RPCode is released under the [MIT License](LICENSE).

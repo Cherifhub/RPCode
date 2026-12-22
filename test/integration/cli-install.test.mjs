@@ -265,7 +265,7 @@ test('doctor explains missing Discord instead of failing', async (t) => {
   assert.match(output, /browser Discord is unsupported/i)
 })
 
-test('doctor reports invalid config and an unset client ID', async (t) => {
+test('doctor reports invalid config and the built-in client ID', async (t) => {
   const root = await tempRoot()
   const { env } = await makeEnv(root)
   cleanup(t, root, env)
@@ -277,7 +277,7 @@ test('doctor reports invalid config and an unset client ID', async (t) => {
   const output = result.stdout + result.stderr
   assert.equal(result.code, 0, output)
   assert.match(output, /Config: .*invalid: invalid JSON; using defaults/)
-  assert.match(output, /Client ID: not set/)
+  assert.match(output, /Client ID: configured/)
 })
 
 test('installer aborts corrupt Claude config, keeps it untouched, and still installs Codex', async (t) => {

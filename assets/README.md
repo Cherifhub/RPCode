@@ -1,27 +1,40 @@
-# Discord assets checklist
+# Discord assets
 
-Discord Rich Presence art is uploaded to the rpcode Discord application. The keys below are **lowercase** and must match the Card builder exactly.
+Discord Rich Presence art is uploaded to the RPCode Discord application (application ID `1584839578198482977`). The keys are **lowercase** and must match the Card builder exactly.
 
-## Keys to upload
+## Files and keys
 
-| Purpose                              | Asset key     | Display text field          | Recommended size |
-| ------------------------------------ | ------------- | --------------------------- | ---------------- |
-| Large image for Claude Code Sessions | `claude-code` | `large_text`: `Claude Code` | 1024×1024 PNG    |
-| Large image for Codex Sessions       | `codex`       | `large_text`: `Codex`       | 1024×1024 PNG    |
-| Large image for OpenCode Sessions    | `opencode`    | `large_text`: `OpenCode`    | 1024×1024 PNG    |
-| Small image (rpcode logo)            | `rpcode`      | `small_text`: `rpcode`      | 1024×1024 PNG    |
+| Purpose                               | File                                   | Asset key     | Display text field           | Size           |
+| ------------------------------------- | -------------------------------------- | ------------- | ---------------------------- | -------------- |
+| Large image for Claude Code Sessions  | [`claude-code.png`](claude-code.png)   | `claude-code` | `large_text`: `Claude Code`  | 1024×1024 PNG  |
+| Large image for Codex Sessions        | [`codex.png`](codex.png)               | `codex`       | `large_text`: `Codex`        | 1024×1024 PNG  |
+| Large image for OpenCode Sessions     | [`opencode.png`](opencode.png)         | `opencode`    | `large_text`: `OpenCode`     | 1024×1024 PNG  |
+| Small image (RPCode logo)             | [`rpcode.png`](rpcode.png)             | `rpcode`      | `small_text`: `rpcode`       | 1024×1024 PNG  |
 
-The 1024×1024 rpcode logo source is committed at [`assets/rpcode.png`](rpcode.png). Discord lowercases uploaded asset keys; uploading with lowercase names from the start avoids mismatches.
+Discord lowercases uploaded asset keys; uploading with lowercase names avoids mismatches.
 
-![rpcode logo](rpcode.png)
+<p align="center">
+  <img src="rpcode.png" width="128" height="128" alt="RPCode logo">
+</p>
+
+## Asset sources
+
+| File | Source and rights | Notes |
+| --- | --- | --- |
+| `rpcode.png` | Original RPCode artwork, released under the project MIT License. | Terminal prompt mark on `#181717`; redrawn on 2026-12-22 to avoid Discord Blurple and Clyde-like shapes. |
+| `claude-code.png` | Official Claude Code mark, © Anthropic. | Used only to identify Claude Code Sessions. No endorsement implied. |
+| `codex.png` | Codex/OpenAI mark, © OpenAI. | Used only to identify Codex Sessions. No endorsement implied. |
+| `opencode.png` | Official OpenCode dark logo from https://opencode.ai/brand, © OpenCode/Anomaly. | Downloaded 2026-12-22. Used only to identify OpenCode Sessions. No endorsement implied. |
+
+RPCode is an independent open-source project. RPCode is not affiliated with, sponsored by, or endorsed by Anthropic, OpenAI, Anomaly/OpenCode, or Discord Inc. All names and logos belong to their respective owners.
 
 ## Upload checklist (maintainer)
 
-- [x] rpcode logo source created at `assets/rpcode.png` (1024×1024 PNG).
-- [ ] Create (or open) the Discord application named `rpcode`.
-- [ ] Upload four Rich Presence art assets with the exact keys `claude-code`, `codex`, `opencode`, and `rpcode` (the `rpcode` key uses `assets/rpcode.png`; the three Agent icons still need artwork).
-- [ ] Confirm each key is lowercase and has no spaces or prefix/suffix.
-- [ ] Copy the application's Client ID and configure it as rpcode's built-in default (`DEFAULT_CONFIG.clientId`), or document/announce the override if not set.
+- [x] Create the Discord application named `RPCode` (application ID `1584839578198482977`).
+- [x] Upload the four Rich Presence art assets with the exact keys `claude-code`, `codex`, `opencode`, and `rpcode`.
+- [x] Confirm each key is lowercase and has no spaces or prefix/suffix.
+- [x] Set the application icon to the redrawn `rpcode.png`.
+- [x] Configure the application ID as RPCode's built-in default (`DEFAULT_CLIENT_ID` in `src/core/config.ts`).
 - [ ] Verify a live unauthenticated `SET_ACTIVITY` handshake from a **non-tester** Discord account on the maintainer Linux machine (spike gate S1), with the official desktop client, Snap, Flatpak, and Vesktop socket paths checked as available.
 - [ ] Start a Session in Claude Code, Codex, and OpenCode V2 and confirm the Card shows the Agent label, status, elapsed timer, and icons:
   - `details`: Agent label (`Claude Code`, `Codex`, `OpenCode`)
@@ -30,5 +43,5 @@ The 1024×1024 rpcode logo source is committed at [`assets/rpcode.png`](rpcode.p
   - `assets.small_image`: `rpcode`
   - `timestamps.start`: Session anchor in **seconds**
 - [ ] Confirm no optional fields (`project`, `model`, `tool`) appear with default privacy toggles off.
-- [ ] Run `rpcode doctor` and save a screenshot/transcript for the README/release notes.
+- [ ] Run `rpcode doctor` and save a screenshot/transcript for the release notes.
 - [ ] Publish the npm package (`rpcode`, D1) and create the GitHub release only after the checks above pass.

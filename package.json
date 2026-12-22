@@ -1,9 +1,27 @@
 {
   "name": "rpcode",
   "version": "0.1.0",
-  "description": "Discord Rich Presence for coding agents",
+  "description": "Discord Rich Presence for coding Agents",
   "type": "module",
   "license": "MIT",
+  "author": "Cherif <mohamedcherifmedjber@gmail.com>",
+  "homepage": "https://github.com/Cherifhub/rpcode#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Cherifhub/rpcode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Cherifhub/rpcode/issues"
+  },
+  "keywords": [
+    "discord",
+    "discord-rich-presence",
+    "rich-presence",
+    "opencode",
+    "claude-code",
+    "codex",
+    "coding-agent"
+  ],
   "engines": {
     "node": ">=20.12.0"
   },
