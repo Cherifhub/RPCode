@@ -97,6 +97,23 @@ test('close clears activity best-effort and drops connected state', async (t) =>
   assert.equal(cleared.payload.args.pid, process.pid)
 })
 
+test('close cancels an in-flight handshake before it times out', async (t) => {
+  const path = await makeSocketPath(t)
+  const fake = await startFakeDiscord(path, { autoReady: false })
+  t.after(() => fake.close())
+
+  const client = new DiscordIpcClient('client-cancel', { handshakeTimeoutMs: 2000 })
+  t.after(() => client.close())
+  const pending = client.connect([path])
+  await fake.waitFor((f) => f.opcode === 0)
+
+  const started = Date.now()
+  client.close()
+  assert.equal(await pending, false)
+  assert.ok(Date.now() - started < 1000, 'closed before the 2 s handshake timeout')
+  assert.equal(client.connected, false)
+})
+
 test('connect returns false with missing candidates and setActivity stays silent', async (t) => {
   const path = await makeSocketPath(t)
   const missing = join(path, '..', 'absent.sock')

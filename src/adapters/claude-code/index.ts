@@ -7,8 +7,8 @@ import { translateClaudeCode } from './translate.js'
 export const claudeCodeAdapter: AgentAdapter = {
   id: 'claude-code',
   label: 'Claude Code',
-  detect(): Promise<Detection> {
-    return detectClaudeCode()
+  detect(env: NodeJS.ProcessEnv = process.env): Promise<Detection> {
+    return detectClaudeCode(env)
   },
   install(ctx: InstallContext): Promise<InstallResult> {
     return installClaudeCode(ctx)

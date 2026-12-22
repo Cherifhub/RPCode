@@ -1,5 +1,5 @@
 import { Plugin } from "@opencode/plugin"
-import { sendEvent } from "./socket-client.mjs"
+import { isDisabled, sendEvent } from "./socket-client.mjs"
 
 const V2_EVENT_TYPES = {
   "session.created": "session.started",
@@ -77,7 +77,7 @@ export default Plugin.define({
         for await (const event of ctx.event.subscribe({ signal: controller.signal })) {
           try {
             const translated = translateEvent(event)
-            if (translated !== null) await sendEvent(translated)
+            if (translated !== null && !isDisabled()) await sendEvent(translated)
           } catch {}
         }
       } catch {}

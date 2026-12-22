@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import net from 'node:net'
+import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -237,6 +238,80 @@ test('daemon publishes best card to fake Discord, dedupes, and clears when stale
     3000,
   )
   assert.equal(cleared.payload.args.activity, null)
+})
+
+test('daemon tries configured discordIpcPath before standard candidates', async (t) => {
+  if (process.platform === 'win32') {
+    t.skip('Unix socket path ordering')
+    return
+  }
+  const env = await makeSetup(t)
+  const slot0 = join(env.dir, 'discord-ipc-0')
+  const override = join(env.dir, 'discord-ipc-5')
+  const first = await startFakeDiscord(slot0)
+  env.cleanup(() => first.close())
+  const chosen = await startFakeDiscord(override)
+  env.cleanup(() => chosen.close())
+
+  const client = new DiscordIpcClient('override-first')
+  env.cleanup(() => client.close())
+  const daemon = await startDaemon({
+    config: testConfig(override),
+    discord: client,
+    socketPath: env.socketPath,
+    env: { XDG_RUNTIME_DIR: env.dir, HOME: env.dir },
+    now: () => 1734790000000,
+  })
+  env.cleanup(() => daemon.stop())
+
+  await waitFor(() => client.connected)
+  await chosen.waitFor((f) => f.opcode === 0)
+  await delay(50)
+  assert.equal(first.frames.some((f) => f.opcode === 0), false, 'default slot was not tried first')
+})
+
+test('daemon removes a stale Unix socket and starts', async (t) => {
+  if (process.platform === 'win32') {
+    t.skip('Unix socket recovery')
+    return
+  }
+  const env = await makeSetup(t)
+  const child = spawn(
+    process.execPath,
+    [
+      '-e',
+      "const net = require('node:net'); const server = net.createServer(); server.listen(process.argv[1], () => process.stdout.write('ready'));",
+      env.socketPath,
+    ],
+    { stdio: ['ignore', 'pipe', 'ignore'] },
+  )
+  t.after(() => {
+    try {
+      child.kill('SIGKILL')
+    } catch {}
+  })
+  await once(child.stdout, 'data')
+  child.kill('SIGKILL')
+  await once(child, 'exit')
+  assert.equal(existsSync(env.socketPath), true, 'killed server left a stale socket file')
+
+  const fake = await startFakeDiscord(env.discordPath)
+  env.cleanup(() => fake.close())
+  const client = new DiscordIpcClient('stale-recovery')
+  env.cleanup(() => client.close())
+  const now = () => 1734790000000
+  const daemon = await startDaemon({
+    config: testConfig(env.discordPath),
+    discord: client,
+    socketPath: env.socketPath,
+    now,
+  })
+  env.cleanup(() => daemon.stop())
+
+  await waitFor(() => client.connected)
+  assert.equal(await sendEvent(env.socketPath, event({ time: now() })), true)
+  const frame = await fake.waitFor((f) => f.payload?.args?.activity?.details === 'Claude Code')
+  assert.equal(frame.payload.args.activity.state, 'Thinking')
 })
 
 test('second daemon on the same socket rejects EADDRINUSE while the first keeps serving', async (t) => {

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { chmod, lstat, mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { claudeCodeAdapter } from '../../dist/adapters/claude-code/index.js'
@@ -255,4 +255,48 @@ test('uninstall strips rpcode from a mixed group without dropping user hooks', a
   assert.deepEqual(after.hooks.Stop, [
     { matcher: '', hooks: [{ type: 'command', command: 'echo user-stop' }] },
   ])
+})
+
+test('install preserves existing file permissions and backup mode', async (t) => {
+  if (process.platform === 'win32') {
+    t.skip('POSIX file modes')
+    return
+  }
+  const root = await tempDir(t)
+  const claudeDir = join(root, '.claude')
+  await mkdir(claudeDir)
+  const settingsPath = join(claudeDir, 'settings.json')
+  await writeFile(settingsPath, '{}\n', { mode: 0o600 })
+  await chmod(settingsPath, 0o600)
+
+  const result = await claudeCodeAdapter.install({ configDir: root, dryRun: false })
+  assert.equal((await stat(settingsPath)).mode & 0o777, 0o600)
+  assert.ok(result.backupPath)
+  assert.equal((await stat(result.backupPath)).mode & 0o777, 0o600)
+})
+
+test('install follows a settings symlink instead of replacing it', async (t) => {
+  if (process.platform === 'win32') {
+    t.skip('symlink creation may require privileges on Windows')
+    return
+  }
+  const root = await tempDir(t)
+  const claudeDir = join(root, '.claude')
+  const dotfiles = join(root, 'dotfiles')
+  await mkdir(claudeDir)
+  await mkdir(dotfiles)
+  const target = join(dotfiles, 'settings.json')
+  await writeFile(target, '{"model":"sonnet"}\n', { mode: 0o640 })
+  await chmod(target, 0o640)
+  const settingsPath = join(claudeDir, 'settings.json')
+  await symlink(target, settingsPath)
+
+  const result = await claudeCodeAdapter.install({ configDir: root, dryRun: false })
+  assert.equal((await lstat(settingsPath)).isSymbolicLink(), true)
+  const merged = JSON.parse(await readFile(target, 'utf8'))
+  assert.equal(merged.model, 'sonnet')
+  assert.equal(merged.hooks.SessionStart.filter(isRpcGroup).length, 1)
+  assert.equal((await stat(target)).mode & 0o777, 0o640)
+  assert.ok(result.backupPath)
+  assert.equal(await readFile(result.backupPath, 'utf8'), '{"model":"sonnet"}\n')
 })

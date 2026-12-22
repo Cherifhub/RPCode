@@ -1,4 +1,4 @@
-import { unlink } from 'node:fs/promises'
+import { lstat, unlink } from 'node:fs/promises'
 import net from 'node:net'
 import { dirname } from 'node:path'
 import type { RpcodeConfig } from '../core/config.js'
@@ -18,6 +18,7 @@ export interface StartDaemonDeps {
   discord: DiscordIpcClient
   socketPath: string
   now?: () => number
+  env?: NodeJS.ProcessEnv
 }
 
 export interface DaemonHandle {
@@ -34,8 +35,60 @@ function isStopControl(value: unknown): boolean {
   return (value as Record<string, unknown>).control === 'stop'
 }
 
+function probeUnixSocket(socketPath: string): Promise<'live' | 'stale' | 'unknown'> {
+  return new Promise((resolve) => {
+    let settled = false
+    let socket: net.Socket | null = null
+    let timer: NodeJS.Timeout | undefined
+
+    const finish = (status: 'live' | 'stale' | 'unknown'): void => {
+      if (settled) return
+      settled = true
+      if (timer !== undefined) clearTimeout(timer)
+      if (socket !== null && !socket.destroyed) {
+        try {
+          socket.destroy()
+        } catch {}
+      }
+      resolve(status)
+    }
+
+    timer = setTimeout(() => finish('unknown'), 300)
+    timer.unref?.()
+    try {
+      socket = net.createConnection(socketPath)
+    } catch {
+      finish('unknown')
+      return
+    }
+    socket.once('connect', () => finish('live'))
+    socket.once('error', (error: NodeJS.ErrnoException) => {
+      finish(error.code === 'ECONNREFUSED' ? 'stale' : 'unknown')
+    })
+    socket.once('close', () => finish('unknown'))
+  })
+}
+
+async function clearStaleUnixSocket(socketPath: string): Promise<void> {
+  let info
+  try {
+    info = await lstat(socketPath)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return
+    throw error
+  }
+  if (!info.isSocket()) return
+  if ((await probeUnixSocket(socketPath)) !== 'stale') return
+  try {
+    await unlink(socketPath)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+  }
+}
+
 export async function startDaemon(deps: StartDaemonDeps): Promise<DaemonHandle> {
   const { config, discord, socketPath } = deps
+  const env = deps.env ?? process.env
   const now = deps.now ?? Date.now
   const table = new SessionTable()
   const publisher = createPublisher({ table, config, discord, now })
@@ -138,6 +191,7 @@ export async function startDaemon(deps: StartDaemonDeps): Promise<DaemonHandle> 
 
   if (usesFilesystemSocket(socketPath)) {
     ensureDirSync(dirname(socketPath))
+    await clearStaleUnixSocket(socketPath)
   }
 
   await new Promise<void>((resolve, reject) => {
@@ -162,10 +216,10 @@ export async function startDaemon(deps: StartDaemonDeps): Promise<DaemonHandle> 
   tickTimer.unref?.()
 
   const candidates = (): string[] => {
-    const list = discordSocketCandidates(process.env, process.platform)
+    const list = discordSocketCandidates(env, process.platform)
     const override = config.discordIpcPath
     if (typeof override === 'string' && override.length > 0) {
-      return list.includes(override) ? list : [override, ...list]
+      return [override, ...list.filter((candidate) => candidate !== override)]
     }
     return list
   }

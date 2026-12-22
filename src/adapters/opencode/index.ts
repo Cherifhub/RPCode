@@ -7,8 +7,8 @@ import { translateOpencode } from './translate.js'
 export const opencodeAdapter: AgentAdapter = {
   id: 'opencode',
   label: 'OpenCode',
-  detect(): Promise<Detection> {
-    return detectOpencode()
+  detect(env: NodeJS.ProcessEnv = process.env): Promise<Detection> {
+    return detectOpencode(env)
   },
   install(ctx: InstallContext): Promise<InstallResult> {
     return installOpencode(ctx)

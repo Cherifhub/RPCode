@@ -7,8 +7,8 @@ import { translateCodex } from './translate.js'
 export const codexAdapter: AgentAdapter = {
   id: 'codex',
   label: 'Codex',
-  detect(): Promise<Detection> {
-    return detectCodex()
+  detect(env: NodeJS.ProcessEnv = process.env): Promise<Detection> {
+    return detectCodex(env)
   },
   install(ctx: InstallContext): Promise<InstallResult> {
     return installCodex(ctx)

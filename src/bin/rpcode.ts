@@ -130,8 +130,12 @@ async function main(): Promise<number> {
   if (command === 'daemon') {
     try {
       return await runDaemonCommand()
-    } catch {
-      return 0
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      try {
+        process.stderr.write(`rpcode daemon: ${message}\n`)
+      } catch {}
+      return 1
     }
   }
 

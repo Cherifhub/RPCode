@@ -49,14 +49,25 @@ export function adapterContext(
 
 export async function readConfigRaw(
   env: NodeJS.ProcessEnv = process.env,
-): Promise<{ raw: Record<string, unknown>; exists: boolean }> {
+): Promise<{ raw: Record<string, unknown>; exists: boolean; error: string | null }> {
   const path = configPath(env, process.platform)
+  let text: string
   try {
-    const text = await readFile(path, 'utf8')
+    text = await readFile(path, 'utf8')
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return { raw: {}, exists: false, error: null }
+    }
+    const message = error instanceof Error ? error.message : String(error)
+    return { raw: {}, exists: true, error: message }
+  }
+  try {
     const parsed: unknown = JSON.parse(text)
-    if (isPlainObject(parsed)) return { raw: parsed, exists: true }
-  } catch {}
-  return { raw: {}, exists: existsSync(path) }
+    if (isPlainObject(parsed)) return { raw: parsed, exists: true, error: null }
+    return { raw: {}, exists: true, error: 'expected a JSON object' }
+  } catch {
+    return { raw: {}, exists: true, error: 'invalid JSON' }
+  }
 }
 
 export async function loadConfig(env: NodeJS.ProcessEnv = process.env): Promise<RpcodeConfig> {
@@ -123,7 +134,8 @@ export async function isInstalled(
   _env: NodeJS.ProcessEnv = process.env,
 ): Promise<boolean> {
   if (adapter.id === 'opencode') {
-    return existsSync(join(detection.configPath, 'plugins', 'rpcode', 'index.ts'))
+    const pluginDir = join(detection.configPath, 'plugins', 'rpcode')
+    return existsSync(join(pluginDir, 'index.ts')) && existsSync(join(pluginDir, 'socket-client.mjs'))
   }
   if (adapter.id === 'claude-code') {
     return hasHookCommand(detection.configPath, CLAUDE_CODE_HOOK)

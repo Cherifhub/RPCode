@@ -1,9 +1,10 @@
+import { resolveConfig } from '../core/config.js'
 import { configPath, rpcodeSocketPath } from '../lib/paths.js'
 import {
   ADAPTERS,
   isInstalled,
-  loadConfig,
   probeDaemon,
+  readConfigRaw,
   setConfigEnabled,
   stopDaemon,
 } from './shared.js'
@@ -21,14 +22,18 @@ export async function runStatus(
     return 1
   }
 
-  const config = await loadConfig(env)
+  const cfg = await readConfigRaw(env)
+  const config = resolveConfig(cfg.raw, env)
   const socketPath = rpcodeSocketPath(env, process.platform)
   const daemon = await probeDaemon(socketPath, 300)
   console.log(`Daemon: ${daemon ? 'running' : 'not running'} (${socketPath})`)
-  console.log(`Config: ${configPath(env, process.platform)} (${config.enabled ? 'enabled' : 'disabled'})`)
+  const invalidNote = cfg.error !== null ? `, invalid config: ${cfg.error}; using defaults` : ''
+  console.log(
+    `Config: ${configPath(env, process.platform)} (${config.enabled ? 'enabled' : 'disabled'}${invalidNote})`,
+  )
 
   for (const adapter of ADAPTERS) {
-    const detection = await adapter.detect()
+    const detection = await adapter.detect(env)
     const installed = await isInstalled(adapter, detection, env)
     console.log(
       `${adapter.label}: ${installed ? 'installed' : 'not installed'} ` +

@@ -1,6 +1,6 @@
 import net from "node:net"
 import { spawn } from "node:child_process"
-import { accessSync, constants } from "node:fs"
+import { accessSync, constants, readFileSync } from "node:fs"
 import { delimiter, join } from "node:path"
 import os from "node:os"
 
@@ -18,6 +18,29 @@ function nonEmpty(value) {
 function trimPosix(value) {
   const trimmed = value.replace(/\/+$/, "")
   return trimmed.length > 0 ? trimmed : "/"
+}
+
+export function rpcodeConfigPath(env = process.env, platform = process.platform) {
+  if (platform === "win32") {
+    const base = nonEmpty(env.APPDATA) ?? join(os.homedir(), "AppData", "Roaming")
+    return `${base.replace(/[\\/]+$/, "")}\\rpcode\\config.json`
+  }
+  const xdg = nonEmpty(env.XDG_CONFIG_HOME)
+  if (xdg !== null) return `${trimPosix(xdg)}/rpcode/config.json`
+  const home = nonEmpty(env.HOME) ?? os.homedir()
+  return `${home.replace(/\/+$/, "")}/.config/rpcode/config.json`
+}
+
+export function isDisabled(options = {}) {
+  const env = options.env ?? process.env
+  const platform = options.platform ?? process.platform
+  if (env.RPCODE_DISABLED === "1") return true
+  try {
+    const raw = JSON.parse(readFileSync(rpcodeConfigPath(env, platform), "utf8"))
+    return raw !== null && typeof raw === "object" && !Array.isArray(raw) && raw.enabled === false
+  } catch {
+    return false
+  }
 }
 
 export function rpcodeSocketPath(env = process.env, platform = process.platform) {

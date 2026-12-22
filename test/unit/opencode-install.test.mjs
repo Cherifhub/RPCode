@@ -189,3 +189,43 @@ test('installed socket-client mirrors the Daemon socket path and sends one JSON 
   assert.deepEqual(JSON.parse(lines[0]), event)
   assert.equal(await sendEvent(event, { socketPath: `${socketPath}-missing`, spawn: false }), false)
 })
+
+test('installed socket-client honors disabled config, XDG_CONFIG_HOME, and RPCODE_DISABLED', async (t) => {
+  const root = await tempDir(t)
+  const target = join(root, 'opencode', 'plugins', 'rpcode')
+  await opencodeAdapter.install({ configDir: root, dryRun: false })
+  const clientUrl = pathToFileURL(join(target, 'socket-client.mjs')).href
+  const { isDisabled, rpcodeConfigPath } = await import(clientUrl)
+
+  const home = join(root, 'home')
+  await mkdir(home)
+  assert.equal(rpcodeConfigPath({ HOME: home }, 'linux'), join(home, '.config', 'rpcode', 'config.json'))
+  assert.equal(
+    rpcodeConfigPath({ XDG_CONFIG_HOME: join(root, 'xdg') }, 'linux'),
+    join(root, 'xdg', 'rpcode', 'config.json'),
+  )
+  assert.equal(
+    rpcodeConfigPath({ APPDATA: 'C:\\Users\\alice\\AppData\\Roaming' }, 'win32'),
+    'C:\\Users\\alice\\AppData\\Roaming\\rpcode\\config.json',
+  )
+
+  const env = { HOME: home }
+  assert.equal(isDisabled({ env, platform: 'linux' }), false)
+  const cfgDir = join(home, '.config', 'rpcode')
+  await mkdir(cfgDir, { recursive: true })
+  const cfgPath = join(cfgDir, 'config.json')
+  await writeFile(cfgPath, JSON.stringify({ enabled: false }))
+  assert.equal(isDisabled({ env, platform: 'linux' }), true)
+  assert.equal(isDisabled({ env: { ...env, RPCODE_DISABLED: '1' }, platform: 'linux' }), true)
+
+  await writeFile(cfgPath, JSON.stringify({ enabled: true }))
+  assert.equal(isDisabled({ env, platform: 'linux' }), false)
+
+  const xdg = join(root, 'xdg')
+  await mkdir(join(xdg, 'rpcode'), { recursive: true })
+  await writeFile(join(xdg, 'rpcode', 'config.json'), JSON.stringify({ enabled: false }))
+  assert.equal(isDisabled({ env: { ...env, XDG_CONFIG_HOME: xdg }, platform: 'linux' }), true)
+
+  await writeFile(cfgPath, '{ invalid')
+  assert.equal(isDisabled({ env, platform: 'linux' }), false)
+})

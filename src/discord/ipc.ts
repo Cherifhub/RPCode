@@ -66,6 +66,8 @@ export class DiscordIpcClient {
   readonly #handshakeTimeoutMs: number
   #socket: net.Socket | null = null
   #connected = false
+  #generation = 0
+  readonly #pendingSockets = new Set<net.Socket>()
   readonly #dropListeners = new Set<() => void>()
 
   constructor(clientId: string, options: DiscordIpcOptions = {}) {
@@ -90,10 +92,20 @@ export class DiscordIpcClient {
 
   async connect(candidates: string[]): Promise<boolean> {
     if (this.#connected) return true
+    const generation = this.#generation
     try {
       for (const candidate of candidates) {
+        if (this.#generation !== generation) return false
         if (typeof candidate !== 'string' || candidate.length === 0) continue
         const socket = await this.#attemptHandshake(candidate)
+        if (this.#generation !== generation) {
+          if (socket !== null) {
+            try {
+              socket.destroy()
+            } catch {}
+          }
+          return false
+        }
         if (socket === null) continue
         if (this.#connected) {
           socket.destroy()
@@ -143,6 +155,13 @@ export class DiscordIpcClient {
   }
 
   close(): void {
+    this.#generation += 1
+    for (const pending of this.#pendingSockets) {
+      try {
+        pending.destroy()
+      } catch {}
+    }
+    this.#pendingSockets.clear()
     const socket = this.#socket
     this.#socket = null
     this.#connected = false
@@ -204,7 +223,9 @@ export class DiscordIpcClient {
       let settled = false
       let timer: NodeJS.Timeout | undefined
 
+      this.#pendingSockets.add(socket)
       const cleanup = (): void => {
+        this.#pendingSockets.delete(socket)
         if (timer !== undefined) {
           clearTimeout(timer)
           timer = undefined

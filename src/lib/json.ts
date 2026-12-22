@@ -1,6 +1,17 @@
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import {
+  chmod,
+  lstat,
+  mkdir,
+  readFile,
+  readlink,
+  realpath,
+  rename,
+  stat,
+  unlink,
+  writeFile,
+} from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
 
 export type JsonObject = Record<string, unknown>
 
@@ -146,13 +157,51 @@ export function removeHookGroups(
   return { merged, changed: true }
 }
 
+interface WritableTarget {
+  path: string
+  mode: number | null
+}
+
+async function resolveWritableTarget(path: string): Promise<WritableTarget> {
+  try {
+    const resolved = await realpath(path)
+    const info = await stat(resolved)
+    return { path: resolved, mode: info.mode & 0o777 }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+  }
+
+  try {
+    const info = await lstat(path)
+    if (info.isSymbolicLink()) {
+      const target = resolve(dirname(path), await readlink(path))
+      try {
+        const targetInfo = await stat(target)
+        return { path: target, mode: targetInfo.mode & 0o777 }
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+        return { path: target, mode: null }
+      }
+    }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+  }
+
+  return { path, mode: null }
+}
+
 export async function writeJsonAtomic(path: string, value: JsonObject): Promise<void> {
-  const dir = dirname(path)
+  const target = await resolveWritableTarget(path)
+  const dir = dirname(target.path)
   const tmp = join(dir, `.rpcode-tmp-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`)
   await mkdir(dir, { recursive: true })
   try {
-    await writeFile(tmp, `${JSON.stringify(value, null, 2)}\n`, 'utf8')
-    await rename(tmp, path)
+    await writeFile(tmp, `${JSON.stringify(value, null, 2)}\n`, {
+      encoding: 'utf8',
+      mode: target.mode ?? 0o666,
+    })
+    if (target.mode !== null) await chmod(tmp, target.mode)
+    await rename(tmp, target.path)
   } catch (error) {
     try {
       await unlink(tmp)
@@ -162,12 +211,17 @@ export async function writeJsonAtomic(path: string, value: JsonObject): Promise<
 }
 
 export async function backupFile(path: string, raw: string): Promise<string> {
+  let mode = 0o600
+  try {
+    mode = (await stat(path)).mode & 0o777
+  } catch {}
   let stamp = Date.now()
   let backupPath = `${path}.rpcode-bak.${stamp}`
   while (existsSync(backupPath)) {
     stamp += 1
     backupPath = `${path}.rpcode-bak.${stamp}`
   }
-  await writeFile(backupPath, raw, 'utf8')
+  await writeFile(backupPath, raw, { encoding: 'utf8', mode })
+  await chmod(backupPath, mode)
   return backupPath
 }

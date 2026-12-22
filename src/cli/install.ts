@@ -128,7 +128,7 @@ export async function runInstall(
   }
 
   const records: Array<{ adapter: AgentAdapter; detection: Detection }> = await Promise.all(
-    ADAPTERS.map(async (adapter) => ({ adapter, detection: await adapter.detect() })),
+    ADAPTERS.map(async (adapter) => ({ adapter, detection: await adapter.detect(env) })),
   )
   const selected = records.filter(
     (record) => agents === null || agents.includes(record.adapter.id),
@@ -173,7 +173,12 @@ export async function runInstall(
   }
 
   if (installedLabels.length === 0 && failures === 0) {
-    ui.note('No supported Agents detected. Install OpenCode, Claude Code, or Codex and re-run.')
+    const selectedDetected = selected.some(({ detection }) => detection.detected)
+    if (agents !== null && selected.length > 0 && !selectedDetected) {
+      ui.note('None of the selected Agents were detected. Omit --agents to auto-detect.')
+    } else {
+      ui.note('No supported Agents detected. Install OpenCode, Claude Code, or Codex and re-run.')
+    }
   }
 
   await ensureDefaultConfig(env)

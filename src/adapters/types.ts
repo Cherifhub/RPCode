@@ -21,7 +21,7 @@ export interface InstallResult {
 export interface AgentAdapter {
   id: string
   label: string
-  detect(): Promise<Detection>
+  detect(env?: NodeJS.ProcessEnv): Promise<Detection>
   install(ctx: InstallContext): Promise<InstallResult>
   uninstall(ctx: InstallContext): Promise<void>
   translate(payload: unknown): RpcodeEvent | null
