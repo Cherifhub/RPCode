@@ -12,9 +12,9 @@ function candidateNames(name: string, env: NodeJS.ProcessEnv, platform: string):
   return names
 }
 
-function isExecutable(file: string): boolean {
+function isExecutable(file: string, platform: string): boolean {
   try {
-    accessSync(file, constants.F_OK | (process.platform === 'win32' ? 0 : constants.X_OK))
+    accessSync(file, constants.F_OK | (platform === 'win32' ? 0 : constants.X_OK))
     return true
   } catch {
     return false
@@ -42,7 +42,7 @@ export function findBinary(
       if (dir.length === 0) continue
       for (const candidate of names) {
         const full = join(dir, candidate)
-        if (isExecutable(full)) return full
+        if (isExecutable(full, platform)) return full
       }
     }
     return null

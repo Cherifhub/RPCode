@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const HELP = `rpcode — Discord Rich Presence for coding agents
@@ -18,34 +19,55 @@ Commands:
   --help                              Show this help
 `
 
+function isHookDisabled(env: NodeJS.ProcessEnv, path: string): boolean {
+  if (env.RPCODE_DISABLED === '1') return true
+  try {
+    const raw: unknown = JSON.parse(readFileSync(path, 'utf8'))
+    return (
+      raw !== null &&
+      typeof raw === 'object' &&
+      !Array.isArray(raw) &&
+      (raw as Record<string, unknown>).enabled === false
+    )
+  } catch {
+    return false
+  }
+}
+
 async function runHookCommand(agentId: string): Promise<number> {
   try {
-    const [{ runHook }, { rpcodeSocketPath }, { sendEvent, ensureDaemon }] = await Promise.all([
-      import('../hook/hook.js'),
-      import('../lib/paths.js'),
-      import('../lib/socket-client.js'),
-    ])
-    const socketPath = rpcodeSocketPath(process.env, process.platform)
+    const [{ runHook }, { rpcodeSocketPath, configPath }, { sendEvent, ensureDaemon }] =
+      await Promise.all([
+        import('../hook/hook.js'),
+        import('../lib/paths.js'),
+        import('../lib/socket-client.js'),
+      ])
 
-    const spawnDaemon = (): void => {
-      try {
-        const binPath = fileURLToPath(new URL('./rpcode.js', import.meta.url))
-        const child = spawn(process.execPath, [binPath, 'daemon'], {
-          detached: true,
-          stdio: 'ignore',
-          env: process.env,
-          windowsHide: true,
-        })
-        child.on('error', () => {})
-        child.unref()
-      } catch {}
+    if (isHookDisabled(process.env, configPath(process.env, process.platform))) {
+      await runHook(agentId, process.stdin, async () => false)
+    } else {
+      const socketPath = rpcodeSocketPath(process.env, process.platform)
+
+      const spawnDaemon = (): void => {
+        try {
+          const binPath = fileURLToPath(new URL('./rpcode.js', import.meta.url))
+          const child = spawn(process.execPath, [binPath, 'daemon'], {
+            detached: true,
+            stdio: 'ignore',
+            env: process.env,
+            windowsHide: true,
+          })
+          child.on('error', () => {})
+          child.unref()
+        } catch {}
+      }
+
+      await runHook(agentId, process.stdin, async (event) => {
+        if (await sendEvent(socketPath, event)) return true
+        await ensureDaemon(socketPath, spawnDaemon)
+        return sendEvent(socketPath, event)
+      })
     }
-
-    await runHook(agentId, process.stdin, async (event) => {
-      if (await sendEvent(socketPath, event)) return true
-      await ensureDaemon(socketPath, spawnDaemon)
-      return sendEvent(socketPath, event)
-    })
   } catch {}
   try {
     process.stdout.write('{}\n')

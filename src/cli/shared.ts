@@ -42,9 +42,9 @@ export function adapterContext(
   dryRun: boolean,
 ): InstallContext {
   if (adapter.id === 'opencode') {
-    return { configDir: opencodeConfigBase(env), dryRun }
+    return { configDir: opencodeConfigBase(env), dryRun, env }
   }
-  return { configDir: homeDir(env), dryRun }
+  return { configDir: homeDir(env), dryRun, env }
 }
 
 export async function readConfigRaw(

@@ -208,6 +208,21 @@ test('install then uninstall on a new config restores an empty object, and unins
   assert.equal(existsSync(join(bare, '.codex')), false)
 })
 
+test('install and uninstall honor CODEX_HOME', async (t) => {
+  const root = await tempDir(t)
+  const customHome = join(root, 'custom-codex-home')
+  const ctx = { configDir: root, dryRun: false, env: { HOME: root, CODEX_HOME: customHome } }
+  const result = await codexAdapter.install(ctx)
+  const hooksPath = join(customHome, 'hooks.json')
+  assert.equal(result.configPath, hooksPath)
+  const parsed = JSON.parse(await readFile(hooksPath, 'utf8'))
+  assert.equal(parsed.hooks.Stop.filter(isRpcGroup).length, 1)
+  assert.equal(existsSync(join(root, '.codex')), false)
+
+  await codexAdapter.uninstall(ctx)
+  assert.deepEqual(JSON.parse(await readFile(hooksPath, 'utf8')), {})
+})
+
 test('uninstall strips rpcode from a mixed group without dropping user hooks', async (t) => {
   const root = await tempDir(t)
   const codexDir = join(root, '.codex')

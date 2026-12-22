@@ -142,7 +142,11 @@ export async function runInstall(
       return `- ${adapter.label}: ${status}`
     })
     lines.push('- Config: would create if missing')
-    lines.push('- Daemon: would start in background')
+    if (selected.some(({ detection }) => detection.detected)) {
+      lines.push('- Daemon: would start in background')
+    } else {
+      lines.push('- Daemon: no Agents detected; would not start')
+    }
     ui.note(lines.join('\n'), 'Dry run')
     ui.outro('Dry run complete; nothing was changed')
     return 0
@@ -174,16 +178,18 @@ export async function runInstall(
 
   await ensureDefaultConfig(env)
 
-  const config = await loadConfig(env)
-  if (!config.enabled) {
-    ui.note('rpcode is disabled in config; Daemon not started.')
-  } else {
-    const socketPath = rpcodeSocketPath(env, process.platform)
-    const started = await ensureDaemon(socketPath, () => spawnDaemonProcess(env))
-    if (started) {
-      ui.success('Daemon running')
+  if (installedLabels.length > 0) {
+    const config = await loadConfig(env)
+    if (!config.enabled) {
+      ui.note('rpcode is disabled in config; Daemon not started.')
     } else {
-      ui.note(`Daemon did not start; inspect the socket path ${socketPath} with rpcode doctor.`)
+      const socketPath = rpcodeSocketPath(env, process.platform)
+      const started = await ensureDaemon(socketPath, () => spawnDaemonProcess(env))
+      if (started) {
+        ui.success('Daemon running')
+      } else {
+        ui.note(`Daemon did not start; inspect the socket path ${socketPath} with rpcode doctor.`)
+      }
     }
   }
 

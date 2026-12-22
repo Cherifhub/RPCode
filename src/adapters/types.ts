@@ -9,6 +9,7 @@ export interface Detection {
 export interface InstallContext {
   configDir: string
   dryRun: boolean
+  env?: NodeJS.ProcessEnv
 }
 
 export interface InstallResult {

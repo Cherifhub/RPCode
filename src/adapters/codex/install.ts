@@ -22,6 +22,11 @@ export const CODEX_EVENTS = [
 ] as const
 
 function hooksPath(ctx: InstallContext): string {
+  const codexHome = ctx.env?.CODEX_HOME
+  if (typeof codexHome === 'string' && codexHome.length > 0) {
+    const trimmed = codexHome.replace(/\/+$/, '')
+    return join(trimmed.length > 0 ? trimmed : '/', 'hooks.json')
+  }
   const dir = basename(ctx.configDir) === '.codex' ? ctx.configDir : join(ctx.configDir, '.codex')
   return join(dir, 'hooks.json')
 }

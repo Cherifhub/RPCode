@@ -337,7 +337,42 @@ test('hook command prints {} and exits 0, forwards a fixture Event, and drops ma
   assert.equal(lines.length, 1)
 })
 
-test('on/off flip config.enabled and off stops the daemon', async (t) => {
+test('install with no detected Agents writes config and does not start the daemon', async (t) => {
+  const root = await tempRoot()
+  const { env, emptyTmp } = await makeEnv(root)
+  env.PATH = emptyTmp
+  cleanup(t, root, env)
+
+  const result = await runCli(['install'], env)
+  const output = result.stdout + result.stderr
+  assert.equal(result.code, 0, output)
+  assert.match(output, /No supported Agents detected/)
+  const cfgPath = configPath(env, process.platform)
+  assert.deepEqual(JSON.parse(await readFile(cfgPath, 'utf8')), DEFAULT_CONFIG)
+  const status = await runCli(['status'], env)
+  assert.match(status.stdout + status.stderr, /Daemon:\s*not running/i)
+})
+
+test('install honors CODEX_HOME for hooks and uninstall', async (t) => {
+  const root = await tempRoot()
+  const { home, env } = await makeEnv(root)
+  const customHome = join(root, 'custom-codex-home')
+  await mkdir(customHome, { recursive: true })
+  env.CODEX_HOME = customHome
+  cleanup(t, root, env)
+
+  const install = await runCli(['install'], env)
+  assert.equal(install.code, 0, install.stdout + install.stderr)
+  const hooksPath = join(customHome, 'hooks.json')
+  assert.equal((await readFile(hooksPath, 'utf8')).includes('rpcode hook codex'), true)
+  assert.equal(existsSync(join(home, '.codex')), false)
+
+  const uninstall = await runCli(['uninstall'], env)
+  assert.equal(uninstall.code, 0, uninstall.stdout + uninstall.stderr)
+  assert.equal((await readFile(hooksPath, 'utf8')).includes('rpcode hook codex'), false)
+})
+
+test('on/off flip config.enabled and off stops the daemon and ignores Hook Events', async (t) => {
   const root = await tempRoot()
   const { home, env } = await makeEnv(root)
   await mkdir(join(home, '.codex'), { recursive: true })
@@ -352,6 +387,30 @@ test('on/off flip config.enabled and off stops the daemon', async (t) => {
   assert.equal(JSON.parse(await readFile(cfgPath, 'utf8')).enabled, false)
   const status = await runCli(['status'], env)
   assert.match(status.stdout + status.stderr, /Daemon:\s*not running/i)
+
+  await mkdir(env.XDG_RUNTIME_DIR, { recursive: true })
+  const socketPath = rpcodeSocketPath(env, process.platform)
+  const lines = []
+  const server = net.createServer((socket) => {
+    socket.on('data', (chunk) => {
+      lines.push(chunk.toString('utf8'))
+    })
+    socket.on('error', () => {})
+  })
+  await new Promise((resolve, reject) => {
+    server.once('error', reject)
+    server.listen(socketPath, () => resolve())
+  })
+  try {
+    const hook = await runCli(['hook', 'claude-code'], env, claudeFixture)
+    assert.equal(hook.code, 0, hook.stderr)
+    assert.equal(hook.stdout.trim(), '{}')
+    await delay(100)
+    assert.equal(lines.length, 0)
+  } finally {
+    await new Promise((resolve) => server.close(() => resolve()))
+    if (process.platform !== 'win32') await rm(socketPath, { force: true })
+  }
 
   const on = await runCli(['on'], env)
   assert.equal(on.code, 0, on.stdout + on.stderr)
