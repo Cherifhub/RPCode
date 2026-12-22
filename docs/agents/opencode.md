@@ -79,5 +79,8 @@ and `session.idle` both map to `turn.finished`.
 
 `plugin/socket-client.mjs` is a standalone plain-ESM mirror of the Daemon socket client
 (connect, send one JSON line, 1 s timeout, spawn `rpcode daemon` on a missed connect).
-OpenCode loads the plugin without the rpcode package on its module path, so the mirror
-must stay in sync with `src/lib/socket-client.ts` if the local socket protocol changes.
+It also mirrors the config path (`XDG_CONFIG_HOME`/`HOME`/`APPDATA`) and disabled gate:
+the plugin skips sending and therefore never spawns the Daemon when config has
+`enabled: false` or `RPCODE_DISABLED=1`. OpenCode loads the plugin without the rpcode
+package on its module path, so the mirror must stay in sync with `src/lib/socket-client.ts`
+and `src/lib/paths.ts` if the socket protocol or config path changes.
