@@ -5,13 +5,13 @@
   "type": "module",
   "license": "MIT",
   "author": "Cherif <mohamedcherifmedjber@gmail.com>",
-  "homepage": "https://github.com/Cherifhub/rpcode#readme",
+  "homepage": "https://github.com/Cherifhub/RPCode#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Cherifhub/rpcode.git"
+    "url": "git+https://github.com/Cherifhub/RPCode.git"
   },
   "bugs": {
-    "url": "https://github.com/Cherifhub/rpcode/issues"
+    "url": "https://github.com/Cherifhub/RPCode/issues"
   },
   "keywords": [
     "discord",

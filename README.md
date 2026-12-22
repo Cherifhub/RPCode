@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/rpcode"><img src="https://img.shields.io/npm/v/rpcode" alt="npm version"></a>
-  <a href="https://github.com/Cherifhub/rpcode/actions/workflows/ci.yml"><img src="https://github.com/Cherifhub/rpcode/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/Cherifhub/RPCode/actions/workflows/ci.yml"><img src="https://github.com/Cherifhub/RPCode/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/npm/l/rpcode" alt="MIT license"></a>
 </p>
 
