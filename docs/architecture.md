@@ -1,6 +1,6 @@
 # rpcode architecture
 
-Status: v1 implemented against the approved design spec (`docs/superpowers/specs/2026-12-21-rpcode-design.md`). Live Discord and live Claude Code/Codex checks are maintainer release gates; see [Current state & release gates](#current-state--release-gates).
+Status: v1 implemented against the approved design spec (`docs/superpowers/specs/2026-12-21-rpcode-design.md`). Live Discord IPC (S1) passed on 2026-12-22; live Claude Code/Codex Hook capture (S3) is an accepted risk because no subscription is available. See [Current state & release gates](#current-state--release-gates).
 
 ## Data flow
 
@@ -123,8 +123,8 @@ Implemented and verified locally:
 - Fake-Discord integration coverage, temp-home CLI install/idempotence/uninstall tests, corrupt-config isolation, Hook exit-0/stdout/dispatch, `npm pack` contents check.
 - OpenCode plugin was additionally loaded under a local OpenCode v2.6.6 `serve` run with a temp `XDG_CONFIG_HOME` and reported no plugin errors.
 
-Open release gates (maintainer; not code blockers for CI):
+Release gates:
 
-- **S1 live Discord IPC** — the maintainer created the `RPCode` Discord application (ID `1584839578198482977`) and uploaded all four art assets; `DEFAULT_CLIENT_ID` now points to it. Still needs a live unauthenticated `SET_ACTIVITY` check from a non-tester account on the maintainer's Linux machine, recording discovered socket paths in `docs/discord-detection.md`.
-- **S3 live Claude Code / Codex Hook capture** — the `claude` and `codex` binaries were absent on the implementation machine, so translators are pinned to documented payloads and synthetic fixtures rather than live captures. Verify real Hook payloads before/at release and update fixtures/tests if fields differ.
-- **Publish** — publish npm package (D1 name attempt) and create the GitHub release after S1 and S3 pass. These require explicit maintainer approval; no telemetry will ever be added (non-goal).
+- **S1 live Discord IPC — passed 2026-12-22.** The maintainer created the `RPCode` Discord application (ID `1584839578198482977`), uploaded all four art assets, and ran a live OpenCode Session on Linux. The owner account saw the Card, and a separate normal Discord account (not owner, not a tester) saw the same live Card: `RPCode / OpenCode / Thinking / timer counting`. The friend check needed no Discord app approval or publish step. Evidence is recorded in `docs/discord-detection.md`.
+- **S3 live Claude Code / Codex Hook capture — accepted risk (2026-12-22).** The maintainer has no Claude Code or Codex subscription, and neither binary is installed locally. Adapters remain pinned to documented payloads and synthetic fixtures; live capture can be done later and fixtures/tests updated if fields differ.
+- **Publish — approved 2026-12-22.** Publish the npm package (`rpcode`, D1 name attempt), push the public GitHub repository, and create release `v0.1.0`. No telemetry will ever be added (non-goal).

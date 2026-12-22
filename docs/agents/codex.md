@@ -3,9 +3,10 @@
 Source: official Codex hooks documentation (`https://developers.openai.com/codex/hooks`),
 fetched 2026-12-21.
 
-> Fixture provenance: the Codex binary was not on `PATH` in this environment, so
-> `test/fixtures/codex/*.json` are synthetic payloads built from the documented schemas,
-> not live-captured transcripts. Replace with live captures when Codex is available.
+> Fixture provenance: the Codex binary was not on `PATH` in this environment and the
+> maintainer has no Codex subscription, so `test/fixtures/codex/*.json` are synthetic
+> payloads built from the documented schemas, not live-captured transcripts. Live
+> capture is an accepted risk for v0.1.0; replace fixtures when Codex is available.
 
 ## Install shape
 

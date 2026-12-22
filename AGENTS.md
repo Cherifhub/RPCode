@@ -57,4 +57,4 @@ Run `npm test` before every commit. It must pass on Linux, macOS, and Windows; C
 
 ## Release gates
 
-Live Discord IPC, live Claude Code/Codex Hook capture, npm publish, GitHub push, and the GitHub release are maintainer actions that need explicit approval. See [docs/architecture.md](docs/architecture.md#current-state--release-gates).
+S1 live Discord IPC passed on 2026-12-22. S3 live Claude Code/Codex Hook capture is an accepted risk for v0.1.0 (no subscription available; fixtures stay synthetic). GitHub push, npm publish, and the GitHub release need explicit maintainer approval. See [docs/architecture.md](docs/architecture.md#current-state--release-gates).

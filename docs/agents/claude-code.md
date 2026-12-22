@@ -3,10 +3,11 @@
 Source: official Claude Code hooks reference (`https://code.claude.com/docs/en/hooks`),
 fetched 2026-12-21.
 
-> Fixture provenance: the Claude Code binary was not on `PATH` in this environment, so
-> `test/fixtures/claude-code/*.json` are synthetic payloads built from the documented
-> schemas, not live-captured transcripts. Replace with live captures when a Claude Code
-> install is available; field names are the documented contract.
+> Fixture provenance: the Claude Code binary was not on `PATH` in this environment and
+> the maintainer has no Claude Code subscription, so `test/fixtures/claude-code/*.json`
+> are synthetic payloads built from the documented schemas, not live-captured
+> transcripts. Live capture is an accepted risk for v0.1.0; replace fixtures when a live
+> Hook capture is available, since field names are the documented contract.
 
 ## Install shape
 

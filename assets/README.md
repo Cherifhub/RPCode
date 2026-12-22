@@ -35,13 +35,14 @@ RPCode is an independent open-source project. RPCode is not affiliated with, spo
 - [x] Confirm each key is lowercase and has no spaces or prefix/suffix.
 - [x] Set the application icon to the redrawn `rpcode.png`.
 - [x] Configure the application ID as RPCode's built-in default (`DEFAULT_CLIENT_ID` in `src/core/config.ts`).
-- [ ] Verify a live unauthenticated `SET_ACTIVITY` handshake from a **non-tester** Discord account on the maintainer Linux machine (spike gate S1), with the official desktop client, Snap, Flatpak, and Vesktop socket paths checked as available.
-- [ ] Start a Session in Claude Code, Codex, and OpenCode V2 and confirm the Card shows the Agent label, status, elapsed timer, and icons:
+- [x] Verify a live unauthenticated `SET_ACTIVITY` handshake from a **non-tester** Discord account on the maintainer Linux machine (spike gate S1). Passed 2026-12-22 on Vesktop Flatpak (`/run/user/1000/discord-ipc-0`); evidence in `docs/discord-detection.md`.
+- [x] Start a Session in OpenCode V2 and confirm the Card shows the OpenCode label, status, elapsed timer, and icons:
   - `details`: Agent label (`Claude Code`, `Codex`, `OpenCode`)
   - `state`: `Ready` / `Thinking` / `Working` / `Idle`
   - `assets.large_image`: matching lowercase Agent key
   - `assets.small_image`: `rpcode`
   - `timestamps.start`: Session anchor in **seconds**
+- [ ] Start live Sessions in Claude Code and Codex to confirm the same Card. **Accepted risk (2026-12-22):** maintainer has no subscription and neither binary is installed; fixtures remain synthetic.
 - [ ] Confirm no optional fields (`project`, `model`, `tool`) appear with default privacy toggles off.
 - [ ] Run `rpcode doctor` and save a screenshot/transcript for the release notes.
-- [ ] Publish the npm package (`rpcode`, D1) and create the GitHub release only after the checks above pass.
+- [ ] Publish the npm package (`rpcode`, D1) and create the GitHub release.

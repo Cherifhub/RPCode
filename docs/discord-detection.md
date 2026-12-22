@@ -26,18 +26,19 @@ Checked on the maintainer machine on 2026-12-21 (Ubuntu 26.04, Wayland, Node v26
 Slots are `{0..9}` under each prefix/directory. The first candidate that completes
 the IPC handshake wins. Browser Discord exposes no local IPC socket and is unsupported.
 
-## S1 status: live handshake pending
+## S1 status: passed (2026-12-22)
 
 The protocol is a local unauthenticated IPC handshake (`{v:1, client_id}`) followed by
-`SET_ACTIVITY`. The endpoint was confirmed present above. The maintainer created the
-`RPCode` Discord application (ID `1584839578198482977`), uploaded the four art assets,
-and set `DEFAULT_CLIENT_ID` to that ID. The live handshake and `SET_ACTIVITY` have
-**not** been run yet because they change the user's visible Discord status. Before
-release the maintainer must:
+`SET_ACTIVITY`. The maintainer created the `RPCode` Discord application (ID
+`1584839578198482977`), uploaded the four art assets, and set `DEFAULT_CLIENT_ID` to
+that ID.
 
-1. Connect from a Discord account that is **not** on the app's tester list.
-2. Send one Playing activity and clear it.
-3. Record the result here.
+Live result on Linux (Ubuntu 26.04, Wayland, Vesktop Flatpak):
+
+- Discovered socket: `/run/user/1000/discord-ipc-0`.
+- Owner account (`Cherif`) saw the Card for a live OpenCode Session: `RPCode / OpenCode / Thinking` with the timer counting. Large image `opencode`, small image `rpcode`.
+- A separate normal Discord account (not owner, not on the `App Testers` list) saw the same live Card: `RPCode / OpenCode / Thinking / 0:08`.
+- No Discord application approval or publish step was needed for that non-tester view.
 
 If Discord rejects a non-tester with error `4006`, keep the shipped default but document
 the per-user `clientId` / `RPCODE_CLIENT_ID` override as the fallback (decision E1 note).
