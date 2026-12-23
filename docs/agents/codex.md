@@ -15,28 +15,28 @@ Create it when missing; preserve existing user groups when present:
 
 ```json
 {
-  "description": "rpcode presence hooks",
+  "description": "AgentPresence hooks",
   "hooks": {
     "SessionStart": [
-      { "matcher": "", "hooks": [{ "type": "command", "command": "rpcode hook codex" }] }
+      { "matcher": "", "hooks": [{ "type": "command", "command": "agentpresence hook codex" }] }
     ]
   }
 }
 ```
 
 Events installed: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`,
-`SessionEnd`. Command string is the frozen constant `rpcode hook codex`. Codex records
+`SessionEnd`. Command string is the frozen constant `agentpresence hook codex`. Codex records
 trust against a hash of the exact hook definition; never template the command with
 versions, paths, or environment values.
 
-After install, Codex prints a warning to review hooks. Open `/hooks` and trust `rpcode`.
+After install, Codex prints a warning to review hooks. Open `/hooks` and trust AgentPresence.
 
 ## Input fields
 
 Common fields: `session_id`, `cwd`, `hook_event_name`, `model` (active model slug),
 `transcript_path` (unstable, unused).
 
-Event-specific fields used by rpcode:
+Event-specific fields used by AgentPresence:
 
 - `SessionStart`: `source`.
 - `UserPromptSubmit`: `prompt` (must never leave the Hook), `turn_id`.
@@ -65,7 +65,7 @@ Event-specific fields used by rpcode:
 
 ## Fixtures
 
-`test/fixtures/codex/<rpcode-event-type>.json` holds one synthetic Hook payload per rpcode
+`test/fixtures/codex/<agentpresence-event-type>.json` holds one synthetic Hook payload per AgentPresence
 Event type, using the documented field names above. File basename = expected translated
 `type`. Live-captured payloads can replace them without changing field names.
 

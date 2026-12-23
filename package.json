@@ -1,17 +1,17 @@
 {
-  "name": "rpcode",
+  "name": "agentpresence",
   "version": "0.1.0",
   "description": "Discord Rich Presence for coding Agents",
   "type": "module",
   "license": "MIT",
   "author": "Cherif <mohamedcherifmedjber@gmail.com>",
-  "homepage": "https://github.com/Cherifhub/RPCode#readme",
+  "homepage": "https://github.com/Cherifhub/AgentPresence#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Cherifhub/RPCode.git"
+    "url": "git+https://github.com/Cherifhub/AgentPresence.git"
   },
   "bugs": {
-    "url": "https://github.com/Cherifhub/RPCode/issues"
+    "url": "https://github.com/Cherifhub/AgentPresence/issues"
   },
   "keywords": [
     "discord",
@@ -26,7 +26,7 @@
     "node": ">=20.12.0"
   },
   "bin": {
-    "rpcode": "./dist/bin/rpcode.js"
+    "agentpresence": "dist/bin/agentpresence.js"
   },
   "files": [
     "dist",

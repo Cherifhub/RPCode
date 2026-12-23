@@ -1,5 +1,5 @@
 import net from 'node:net'
-import type { RpcodeEvent } from '../core/events.js'
+import type { AgentPresenceEvent } from '../core/events.js'
 
 const SEND_TIMEOUT_MS = 1_000
 const ENSURE_DEADLINE_MS = 2_000
@@ -8,7 +8,7 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-export function sendEvent(socketPath: string, event: RpcodeEvent): Promise<boolean> {
+export function sendEvent(socketPath: string, event: AgentPresenceEvent): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
     let line: string
     try {

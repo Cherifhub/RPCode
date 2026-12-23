@@ -1,4 +1,4 @@
-import type { RpcodeEvent } from '../core/events.js'
+import type { AgentPresenceEvent } from '../core/events.js'
 
 export interface Detection {
   detected: boolean
@@ -24,5 +24,5 @@ export interface AgentAdapter {
   detect(env?: NodeJS.ProcessEnv): Promise<Detection>
   install(ctx: InstallContext): Promise<InstallResult>
   uninstall(ctx: InstallContext): Promise<void>
-  translate(payload: unknown): RpcodeEvent | null
+  translate(payload: unknown): AgentPresenceEvent | null
 }

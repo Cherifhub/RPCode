@@ -3,5 +3,5 @@ dist/
 *.tgz
 .superpowers/
 .opencode/
-*.rpcode-bak.*
+*.agentpresence-bak.*
 coverage/

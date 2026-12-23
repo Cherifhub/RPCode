@@ -1,4 +1,4 @@
-import type { RpcodeEvent } from '../../core/events.js'
+import type { AgentPresenceEvent } from '../../core/events.js'
 import type { AgentAdapter, Detection, InstallContext, InstallResult } from '../types.js'
 import { detectClaudeCode } from './detect.js'
 import { installClaudeCode, uninstallClaudeCode } from './install.js'
@@ -16,7 +16,7 @@ export const claudeCodeAdapter: AgentAdapter = {
   uninstall(ctx: InstallContext): Promise<void> {
     return uninstallClaudeCode(ctx)
   },
-  translate(payload: unknown): RpcodeEvent | null {
+  translate(payload: unknown): AgentPresenceEvent | null {
     return translateClaudeCode(payload)
   },
 }

@@ -39,10 +39,10 @@ export async function readJsonFile(path: string): Promise<JsonFile> {
   try {
     parsed = JSON.parse(raw)
   } catch {
-    throw new Error(`rpcode: ${path} is not valid JSON`)
+    throw new Error(`agentpresence: ${path} is not valid JSON`)
   }
   if (!isPlainObject(parsed)) {
-    throw new Error(`rpcode: ${path} must contain a JSON object`)
+    throw new Error(`agentpresence: ${path} must contain a JSON object`)
   }
   return { value: parsed, raw }
 }
@@ -50,7 +50,7 @@ export async function readJsonFile(path: string): Promise<JsonFile> {
 export function readHooksObject(settings: JsonObject): JsonObject {
   if (settings.hooks === undefined) return {}
   if (!isPlainObject(settings.hooks)) {
-    throw new Error('rpcode: settings "hooks" must be an object')
+    throw new Error('agentpresence: settings "hooks" must be an object')
   }
   return settings.hooks
 }
@@ -59,7 +59,7 @@ export function readEventGroups(hooks: JsonObject, event: string): unknown[] {
   const value = hooks[event]
   if (value === undefined) return []
   if (!Array.isArray(value)) {
-    throw new Error(`rpcode: settings "hooks.${event}" must be an array`)
+    throw new Error(`agentpresence: settings "hooks.${event}" must be an array`)
   }
   return value
 }
@@ -193,7 +193,7 @@ async function resolveWritableTarget(path: string): Promise<WritableTarget> {
 export async function writeJsonAtomic(path: string, value: JsonObject): Promise<void> {
   const target = await resolveWritableTarget(path)
   const dir = dirname(target.path)
-  const tmp = join(dir, `.rpcode-tmp-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+  const tmp = join(dir, `.agentpresence-tmp-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`)
   await mkdir(dir, { recursive: true })
   try {
     await writeFile(tmp, `${JSON.stringify(value, null, 2)}\n`, {
@@ -216,10 +216,10 @@ export async function backupFile(path: string, raw: string): Promise<string> {
     mode = (await stat(path)).mode & 0o777
   } catch {}
   let stamp = Date.now()
-  let backupPath = `${path}.rpcode-bak.${stamp}`
+  let backupPath = `${path}.agentpresence-bak.${stamp}`
   while (existsSync(backupPath)) {
     stamp += 1
-    backupPath = `${path}.rpcode-bak.${stamp}`
+    backupPath = `${path}.agentpresence-bak.${stamp}`
   }
   await writeFile(backupPath, raw, { encoding: 'utf8', mode })
   await chmod(backupPath, mode)

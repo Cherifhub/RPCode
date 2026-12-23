@@ -1,4 +1,4 @@
-import type { EventType, RpcodeEvent } from '../../core/events.js'
+import type { EventType, AgentPresenceEvent } from '../../core/events.js'
 
 const V2_EVENT_TYPES: Readonly<Record<string, EventType>> = {
   'session.created': 'session.started',
@@ -26,7 +26,7 @@ function basename(value: string): string | null {
   return parts.length > 0 ? parts[parts.length - 1] : null
 }
 
-export function translateOpencode(payload: unknown): RpcodeEvent | null {
+export function translateOpencode(payload: unknown): AgentPresenceEvent | null {
   try {
     const envelope = asObject(payload)
     if (envelope === null) return null
@@ -41,7 +41,7 @@ export function translateOpencode(payload: unknown): RpcodeEvent | null {
     const sessionId = nonEmptyString(data.sessionID)
     if (sessionId === null) return null
 
-    const event: RpcodeEvent = {
+    const event: AgentPresenceEvent = {
       version: 1,
       agent: 'opencode',
       sessionId,

@@ -1,4 +1,4 @@
-import type { RpcodeEvent } from '../core/events.js'
+import type { AgentPresenceEvent } from '../core/events.js'
 import { claudeCodeAdapter } from '../adapters/claude-code/index.js'
 import { codexAdapter } from '../adapters/codex/index.js'
 import { opencodeAdapter } from '../adapters/opencode/index.js'
@@ -22,7 +22,7 @@ function adapterFor(agentId: string): AgentAdapter | null {
 export async function runHook(
   agentId: string,
   input: AsyncIterable<Buffer>,
-  send: (event: RpcodeEvent) => Promise<boolean>,
+  send: (event: AgentPresenceEvent) => Promise<boolean>,
 ): Promise<number> {
   try {
     if (typeof agentId !== 'string' || agentId.length === 0) return 0

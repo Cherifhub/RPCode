@@ -21,16 +21,16 @@ function trimWindows(value: string): string {
   return value.replace(/[\\/]+$/, '')
 }
 
-export function rpcodeSocketPath(
+export function agentpresenceSocketPath(
   env: NodeJS.ProcessEnv = process.env,
   platform: string = process.platform,
 ): string {
-  if (platform === 'win32') return '\\\\.\\pipe\\rpcode'
+  if (platform === 'win32') return '\\\\.\\pipe\\agentpresence'
 
   const runtime = nonEmpty(env.XDG_RUNTIME_DIR)
-  if (runtime !== null) return `${trimPosix(runtime)}/rpcode.sock`
+  if (runtime !== null) return `${trimPosix(runtime)}/agentpresence.sock`
 
-  return `${homeDir(env)}/.local/share/rpcode/rpcode.sock`
+  return `${homeDir(env)}/.local/share/agentpresence/agentpresence.sock`
 }
 
 export function configDir(
@@ -41,12 +41,12 @@ export function configDir(
     const base =
       nonEmpty(env.APPDATA) ??
       path.win32.join(os.homedir(), 'AppData', 'Roaming')
-    return `${trimWindows(base)}\\rpcode`
+    return `${trimWindows(base)}\\agentpresence`
   }
 
   const xdg = nonEmpty(env.XDG_CONFIG_HOME)
-  if (xdg !== null) return `${trimPosix(xdg)}/rpcode`
-  return `${homeDir(env)}/.config/rpcode`
+  if (xdg !== null) return `${trimPosix(xdg)}/agentpresence`
+  return `${homeDir(env)}/.config/agentpresence`
 }
 
 export function configPath(
@@ -66,12 +66,12 @@ export function runtimeDir(
       nonEmpty(env.LOCALAPPDATA) ??
       nonEmpty(env.APPDATA) ??
       path.win32.join(os.homedir(), 'AppData', 'Local')
-    return `${trimWindows(base)}\\rpcode`
+    return `${trimWindows(base)}\\agentpresence`
   }
 
   const xdg = nonEmpty(env.XDG_RUNTIME_DIR)
   if (xdg !== null) return trimPosix(xdg)
-  return `${homeDir(env)}/.local/share/rpcode`
+  return `${homeDir(env)}/.local/share/agentpresence`
 }
 
 export function ensureDirSync(dir: string): void {

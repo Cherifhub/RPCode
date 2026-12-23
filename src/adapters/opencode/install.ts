@@ -13,7 +13,7 @@ function pluginSourceDir(): string {
 }
 
 export function pluginTargetDir(ctx: InstallContext): string {
-  return join(ctx.configDir, 'opencode', 'plugins', 'rpcode')
+  return join(ctx.configDir, 'opencode', 'plugins', 'agentpresence')
 }
 
 async function writeIfChanged(path: string, bytes: Buffer): Promise<void> {
@@ -24,7 +24,7 @@ async function writeIfChanged(path: string, bytes: Buffer): Promise<void> {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
   }
 
-  const tmp = `${path}.rpcode-tmp-${process.pid}-${Date.now()}`
+  const tmp = `${path}.agentpresence-tmp-${process.pid}-${Date.now()}`
   try {
     await writeFile(tmp, bytes)
     await rename(tmp, path)

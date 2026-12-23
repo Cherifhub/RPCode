@@ -20,35 +20,35 @@ function trimPosix(value) {
   return trimmed.length > 0 ? trimmed : "/"
 }
 
-export function rpcodeConfigPath(env = process.env, platform = process.platform) {
+export function agentpresenceConfigPath(env = process.env, platform = process.platform) {
   if (platform === "win32") {
     const base = nonEmpty(env.APPDATA) ?? join(os.homedir(), "AppData", "Roaming")
-    return `${base.replace(/[\\/]+$/, "")}\\rpcode\\config.json`
+    return `${base.replace(/[\\/]+$/, "")}\\agentpresence\\config.json`
   }
   const xdg = nonEmpty(env.XDG_CONFIG_HOME)
-  if (xdg !== null) return `${trimPosix(xdg)}/rpcode/config.json`
+  if (xdg !== null) return `${trimPosix(xdg)}/agentpresence/config.json`
   const home = nonEmpty(env.HOME) ?? os.homedir()
-  return `${home.replace(/\/+$/, "")}/.config/rpcode/config.json`
+  return `${home.replace(/\/+$/, "")}/.config/agentpresence/config.json`
 }
 
 export function isDisabled(options = {}) {
   const env = options.env ?? process.env
   const platform = options.platform ?? process.platform
-  if (env.RPCODE_DISABLED === "1") return true
+  if (env.AGENTPRESENCE_DISABLED === "1") return true
   try {
-    const raw = JSON.parse(readFileSync(rpcodeConfigPath(env, platform), "utf8"))
+    const raw = JSON.parse(readFileSync(agentpresenceConfigPath(env, platform), "utf8"))
     return raw !== null && typeof raw === "object" && !Array.isArray(raw) && raw.enabled === false
   } catch {
     return false
   }
 }
 
-export function rpcodeSocketPath(env = process.env, platform = process.platform) {
-  if (platform === "win32") return "\\\\.\\pipe\\rpcode"
+export function agentpresenceSocketPath(env = process.env, platform = process.platform) {
+  if (platform === "win32") return "\\\\.\\pipe\\agentpresence"
   const runtime = nonEmpty(env.XDG_RUNTIME_DIR)
-  if (runtime !== null) return `${trimPosix(runtime)}/rpcode.sock`
+  if (runtime !== null) return `${trimPosix(runtime)}/agentpresence.sock`
   const home = nonEmpty(env.HOME) ?? os.homedir()
-  return `${home.replace(/\/+$/, "")}/.local/share/rpcode/rpcode.sock`
+  return `${home.replace(/\/+$/, "")}/.local/share/agentpresence/agentpresence.sock`
 }
 
 function sendLine(socketPath, event, timeoutMs) {
@@ -106,7 +106,7 @@ function sendLine(socketPath, event, timeoutMs) {
   })
 }
 
-function findRpcode(env, platform) {
+function findAgentPresence(env, platform) {
   try {
     const pathValue =
       platform === "win32" ? env.PATH ?? env.Path ?? env.path ?? "" : env.PATH ?? ""
@@ -120,9 +120,9 @@ function findRpcode(env, platform) {
             .filter((ext) => ext.length > 0)
         : [""]
     const names = []
-    for (const ext of extensions) names.push(`rpcode${platform === "win32" ? ext.toLowerCase() : ext}`)
+    for (const ext of extensions) names.push(`agentpresence${platform === "win32" ? ext.toLowerCase() : ext}`)
     if (platform === "win32") {
-      for (const ext of extensions) names.push(`rpcode${ext}`)
+      for (const ext of extensions) names.push(`agentpresence${ext}`)
     }
 
     for (const rawDir of directories) {
@@ -143,7 +143,7 @@ function findRpcode(env, platform) {
 }
 
 function spawnDaemon(env, platform) {
-  const binary = findRpcode(env, platform)
+  const binary = findAgentPresence(env, platform)
   if (binary === null) return false
   try {
     const command = platform === "win32" && /\s/.test(binary) ? `"${binary}"` : binary
@@ -165,7 +165,7 @@ export async function sendEvent(event, options = {}) {
   try {
     const env = options.env ?? process.env
     const platform = options.platform ?? process.platform
-    const socketPath = options.socketPath ?? rpcodeSocketPath(env, platform)
+    const socketPath = options.socketPath ?? agentpresenceSocketPath(env, platform)
 
     if (await sendLine(socketPath, event, SEND_TIMEOUT_MS)) return true
     if (options.spawn === false) return false

@@ -6,7 +6,7 @@ export type EventType =
   | 'turn.finished'
   | 'session.ended'
 
-export interface RpcodeEvent {
+export interface AgentPresenceEvent {
   version: 1
   agent: string
   sessionId: string
@@ -35,7 +35,7 @@ function basename(value: string): string {
   return parts.length > 0 ? parts[parts.length - 1] : ''
 }
 
-export function validateEvent(input: unknown): RpcodeEvent | null {
+export function validateEvent(input: unknown): AgentPresenceEvent | null {
   try {
     if (input === null || typeof input !== 'object' || Array.isArray(input)) return null
     const raw = input as Record<string, unknown>
@@ -46,7 +46,7 @@ export function validateEvent(input: unknown): RpcodeEvent | null {
     if (typeof raw.type !== 'string' || !EVENT_TYPES.has(raw.type)) return null
     if (typeof raw.time !== 'number' || !Number.isFinite(raw.time)) return null
 
-    const event: RpcodeEvent = {
+    const event: AgentPresenceEvent = {
       version: 1,
       agent,
       sessionId,

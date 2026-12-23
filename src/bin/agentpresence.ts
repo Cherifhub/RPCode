@@ -3,24 +3,24 @@ import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const HELP = `rpcode — Discord Rich Presence for coding agents
+const HELP = `agentpresence — Discord Rich Presence for coding agents
 
-Usage: rpcode <command> [options]
+Usage: agentpresence <command> [options]
 
 Commands:
-  install [--agents a,b] [--dry-run]  Detect Agents and install rpcode hooks
-  uninstall [--purge]                 Remove rpcode hooks (and config/state with --purge)
+  install [--agents a,b] [--dry-run]  Detect Agents and install AgentPresence hooks
+  uninstall [--purge]                 Remove AgentPresence hooks (and config/state with --purge)
   status                              Show Daemon, config, and Agent install state
   doctor                              Diagnose Agents, Daemon socket, and Discord IPC
-  on | off                            Enable or disable rpcode presence
+  on | off                            Enable or disable AgentPresence
   hook <agent>                        Agent Hook entry point (reads JSON on stdin)
-  daemon                              Run the rpcode Daemon in the foreground
-  --version                           Print the rpcode version
+  daemon                              Run the AgentPresence Daemon in the foreground
+  --version                           Print the AgentPresence version
   --help                              Show this help
 `
 
 function isHookDisabled(env: NodeJS.ProcessEnv, path: string): boolean {
-  if (env.RPCODE_DISABLED === '1') return true
+  if (env.AGENTPRESENCE_DISABLED === '1') return true
   try {
     const raw: unknown = JSON.parse(readFileSync(path, 'utf8'))
     return (
@@ -36,7 +36,7 @@ function isHookDisabled(env: NodeJS.ProcessEnv, path: string): boolean {
 
 async function runHookCommand(agentId: string): Promise<number> {
   try {
-    const [{ runHook }, { rpcodeSocketPath, configPath }, { sendEvent, ensureDaemon }] =
+    const [{ runHook }, { agentpresenceSocketPath, configPath }, { sendEvent, ensureDaemon }] =
       await Promise.all([
         import('../hook/hook.js'),
         import('../lib/paths.js'),
@@ -46,11 +46,11 @@ async function runHookCommand(agentId: string): Promise<number> {
     if (isHookDisabled(process.env, configPath(process.env, process.platform))) {
       await runHook(agentId, process.stdin, async () => false)
     } else {
-      const socketPath = rpcodeSocketPath(process.env, process.platform)
+      const socketPath = agentpresenceSocketPath(process.env, process.platform)
 
       const spawnDaemon = (): void => {
         try {
-          const binPath = fileURLToPath(new URL('./rpcode.js', import.meta.url))
+          const binPath = fileURLToPath(new URL('./agentpresence.js', import.meta.url))
           const child = spawn(process.execPath, [binPath, 'daemon'], {
             detached: true,
             stdio: 'ignore',
@@ -76,7 +76,7 @@ async function runHookCommand(agentId: string): Promise<number> {
 }
 
 async function runDaemonCommand(): Promise<number> {
-  const [{ loadConfig }, { rpcodeSocketPath }, { DiscordIpcClient }, { startDaemon }] =
+  const [{ loadConfig }, { agentpresenceSocketPath }, { DiscordIpcClient }, { startDaemon }] =
     await Promise.all([
       import('../cli/shared.js'),
       import('../lib/paths.js'),
@@ -87,7 +87,7 @@ async function runDaemonCommand(): Promise<number> {
   const config = await loadConfig(process.env)
   if (!config.enabled) return 0
 
-  const socketPath = rpcodeSocketPath(process.env, process.platform)
+  const socketPath = agentpresenceSocketPath(process.env, process.platform)
   const discord = new DiscordIpcClient(config.clientId ?? '')
   const daemon = await startDaemon({ config, discord, socketPath })
 
@@ -133,7 +133,7 @@ async function main(): Promise<number> {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       try {
-        process.stderr.write(`rpcode daemon: ${message}\n`)
+        process.stderr.write(`agentpresence daemon: ${message}\n`)
       } catch {}
       return 1
     }
@@ -172,7 +172,7 @@ async function main(): Promise<number> {
     return runSetEnabled(command === 'on', rest, process.env)
   }
 
-  console.log(`rpcode: unknown command "${command}" (run rpcode --help)`)
+  console.log(`agentpresence: unknown command "${command}" (run agentpresence --help)`)
   return 1
 }
 
@@ -182,6 +182,6 @@ main()
   })
   .catch((error) => {
     const message = error instanceof Error ? error.message : String(error)
-    console.error(`rpcode: ${message}`)
+    console.error(`agentpresence: ${message}`)
     process.exitCode = 1
   })

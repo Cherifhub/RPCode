@@ -1,5 +1,5 @@
 import { resolveConfig } from '../core/config.js'
-import { configPath, rpcodeSocketPath } from '../lib/paths.js'
+import { configPath, agentpresenceSocketPath } from '../lib/paths.js'
 import {
   ADAPTERS,
   isInstalled,
@@ -14,17 +14,17 @@ export async function runStatus(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<number> {
   if (args.includes('--help') || args.includes('-h')) {
-    console.log('Usage: rpcode status')
+    console.log('Usage: agentpresence status')
     return 0
   }
   if (args.length > 0) {
-    console.log(`rpcode: unknown option "${args[0]}"`)
+    console.log(`agentpresence: unknown option "${args[0]}"`)
     return 1
   }
 
   const cfg = await readConfigRaw(env)
   const config = resolveConfig(cfg.raw, env)
-  const socketPath = rpcodeSocketPath(env, process.platform)
+  const socketPath = agentpresenceSocketPath(env, process.platform)
   const daemon = await probeDaemon(socketPath, 300)
   console.log(`Daemon: ${daemon ? 'running' : 'not running'} (${socketPath})`)
   const invalidNote = cfg.error !== null ? `, invalid config: ${cfg.error}; using defaults` : ''
@@ -49,22 +49,22 @@ export async function runSetEnabled(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<number> {
   if (args.includes('--help') || args.includes('-h')) {
-    console.log(`Usage: rpcode ${enabled ? 'on' : 'off'}`)
+    console.log(`Usage: agentpresence ${enabled ? 'on' : 'off'}`)
     return 0
   }
   if (args.length > 0) {
-    console.log(`rpcode: unknown option "${args[0]}"`)
+    console.log(`agentpresence: unknown option "${args[0]}"`)
     return 1
   }
 
   const path = await setConfigEnabled(enabled, env)
   if (enabled) {
-    console.log(`rpcode enabled (${path})`)
+    console.log(`AgentPresence enabled (${path})`)
     return 0
   }
 
-  const socketPath = rpcodeSocketPath(env, process.platform)
+  const socketPath = agentpresenceSocketPath(env, process.platform)
   const stopped = await stopDaemon(socketPath)
-  console.log(`rpcode disabled (${path})${stopped ? '; Daemon stopped and Presence cleared' : ''}`)
+  console.log(`AgentPresence disabled (${path})${stopped ? '; Daemon stopped and Presence cleared' : ''}`)
   return 0
 }

@@ -10,7 +10,7 @@ import { codexAdapter } from '../adapters/codex/index.js'
 import { HOOK_COMMAND as CODEX_HOOK } from '../adapters/codex/install.js'
 import { opencodeAdapter } from '../adapters/opencode/index.js'
 import type { AgentAdapter, Detection, InstallContext } from '../adapters/types.js'
-import { DEFAULT_CONFIG, resolveConfig, type RpcodeConfig } from '../core/config.js'
+import { DEFAULT_CONFIG, resolveConfig, type AgentPresenceConfig } from '../core/config.js'
 import { isPlainObject, writeJsonAtomic } from '../lib/json.js'
 import { configPath } from '../lib/paths.js'
 
@@ -70,7 +70,7 @@ export async function readConfigRaw(
   }
 }
 
-export async function loadConfig(env: NodeJS.ProcessEnv = process.env): Promise<RpcodeConfig> {
+export async function loadConfig(env: NodeJS.ProcessEnv = process.env): Promise<AgentPresenceConfig> {
   const { raw } = await readConfigRaw(env)
   return resolveConfig(raw, env)
 }
@@ -134,7 +134,7 @@ export async function isInstalled(
   _env: NodeJS.ProcessEnv = process.env,
 ): Promise<boolean> {
   if (adapter.id === 'opencode') {
-    const pluginDir = join(detection.configPath, 'plugins', 'rpcode')
+    const pluginDir = join(detection.configPath, 'plugins', 'agentpresence')
     return existsSync(join(pluginDir, 'index.ts')) && existsSync(join(pluginDir, 'socket-client.mjs'))
   }
   if (adapter.id === 'claude-code') {
@@ -236,7 +236,7 @@ export async function stopDaemon(socketPath: string, waitMs = 1500): Promise<boo
 
 export function spawnDaemonProcess(env: NodeJS.ProcessEnv = process.env): void {
   try {
-    const binPath = fileURLToPath(new URL('../bin/rpcode.js', import.meta.url))
+    const binPath = fileURLToPath(new URL('../bin/agentpresence.js', import.meta.url))
     const child = spawn(process.execPath, [binPath, 'daemon'], {
       detached: true,
       stdio: 'ignore',

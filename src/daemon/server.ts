@@ -1,7 +1,7 @@
 import { lstat, unlink } from 'node:fs/promises'
 import net from 'node:net'
 import { dirname } from 'node:path'
-import type { RpcodeConfig } from '../core/config.js'
+import type { AgentPresenceConfig } from '../core/config.js'
 import { validateEvent } from '../core/events.js'
 import { SessionTable } from '../core/sessions.js'
 import type { DiscordIpcClient } from '../discord/ipc.js'
@@ -14,7 +14,7 @@ const MAX_LINE_BYTES = 64 * 1024
 const TICK_INTERVAL_MS = 1_000
 
 export interface StartDaemonDeps {
-  config: RpcodeConfig
+  config: AgentPresenceConfig
   discord: DiscordIpcClient
   socketPath: string
   now?: () => number

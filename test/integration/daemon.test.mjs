@@ -14,7 +14,7 @@ import { SessionTable } from '../../dist/core/sessions.js'
 import { createPublisher } from '../../dist/daemon/publisher.js'
 import { startDaemon } from '../../dist/daemon/server.js'
 import { ensureDaemon, sendEvent } from '../../dist/lib/socket-client.js'
-import { configPath, rpcodeSocketPath, runtimeDir } from '../../dist/lib/paths.js'
+import { configPath, agentpresenceSocketPath, runtimeDir } from '../../dist/lib/paths.js'
 import { startFakeDiscord } from '../helpers/fake-discord.mjs'
 
 function delay(ms) {
@@ -63,17 +63,17 @@ async function makeSetup(t) {
   if (process.platform === 'win32') {
     return {
       cleanup,
-      socketPath: `\\\\.\\pipe\\rpcode-daemon-${process.pid}-${randomUUID()}`,
-      discordPath: `\\\\.\\pipe\\rpcode-discord-${process.pid}-${randomUUID()}`,
+      socketPath: `\\\\.\\pipe\\agentpresence-daemon-${process.pid}-${randomUUID()}`,
+      discordPath: `\\\\.\\pipe\\agentpresence-discord-${process.pid}-${randomUUID()}`,
     }
   }
 
-  const dir = await mkdtemp(join(tmpdir(), 'rpcode-daemon-'))
+  const dir = await mkdtemp(join(tmpdir(), 'agentpresence-daemon-'))
   cleanup(() => rm(dir, { recursive: true, force: true }))
   return {
     cleanup,
     dir,
-    socketPath: join(dir, 'rpcode.sock'),
+    socketPath: join(dir, 'agentpresence.sock'),
     discordPath: join(dir, 'discord-ipc-0'),
   }
 }
@@ -82,31 +82,31 @@ function testConfig(discordPath, over = {}) {
   return { ...DEFAULT_CONFIG, clientId: 'test-client', discordIpcPath: discordPath, ...over }
 }
 
-test('rpcodeSocketPath uses XDG_RUNTIME_DIR, falls back to local share, and names the Windows pipe', () => {
-  assert.equal(rpcodeSocketPath({ XDG_RUNTIME_DIR: '/run/user/1000' }, 'linux'), '/run/user/1000/rpcode.sock')
-  assert.equal(rpcodeSocketPath({ XDG_RUNTIME_DIR: '/run/user/1000/' }, 'linux'), '/run/user/1000/rpcode.sock')
+test('agentpresenceSocketPath uses XDG_RUNTIME_DIR, falls back to local share, and names the Windows pipe', () => {
+  assert.equal(agentpresenceSocketPath({ XDG_RUNTIME_DIR: '/run/user/1000' }, 'linux'), '/run/user/1000/agentpresence.sock')
+  assert.equal(agentpresenceSocketPath({ XDG_RUNTIME_DIR: '/run/user/1000/' }, 'linux'), '/run/user/1000/agentpresence.sock')
   assert.equal(
-    rpcodeSocketPath({ HOME: '/home/alice' }, 'linux'),
-    '/home/alice/.local/share/rpcode/rpcode.sock',
+    agentpresenceSocketPath({ HOME: '/home/alice' }, 'linux'),
+    '/home/alice/.local/share/agentpresence/agentpresence.sock',
   )
-  assert.equal(rpcodeSocketPath({}, 'win32'), '\\\\.\\pipe\\rpcode')
+  assert.equal(agentpresenceSocketPath({}, 'win32'), '\\\\.\\pipe\\agentpresence')
 })
 
 test('configPath and runtimeDir honor XDG, HOME, and APPDATA', () => {
   assert.equal(
     configPath({ XDG_CONFIG_HOME: '/home/alice/.cfg' }, 'linux'),
-    '/home/alice/.cfg/rpcode/config.json',
+    '/home/alice/.cfg/agentpresence/config.json',
   )
-  assert.equal(configPath({ HOME: '/home/alice' }, 'linux'), '/home/alice/.config/rpcode/config.json')
+  assert.equal(configPath({ HOME: '/home/alice' }, 'linux'), '/home/alice/.config/agentpresence/config.json')
   assert.equal(
     configPath({ APPDATA: 'C:\\Users\\alice\\AppData\\Roaming' }, 'win32'),
-    'C:\\Users\\alice\\AppData\\Roaming\\rpcode\\config.json',
+    'C:\\Users\\alice\\AppData\\Roaming\\agentpresence\\config.json',
   )
   assert.equal(runtimeDir({ XDG_RUNTIME_DIR: '/run/user/1000' }, 'linux'), '/run/user/1000')
-  assert.equal(runtimeDir({ HOME: '/home/alice' }, 'linux'), '/home/alice/.local/share/rpcode')
+  assert.equal(runtimeDir({ HOME: '/home/alice' }, 'linux'), '/home/alice/.local/share/agentpresence')
   assert.equal(
     runtimeDir({ LOCALAPPDATA: 'C:\\Users\\alice\\AppData\\Local' }, 'win32'),
-    'C:\\Users\\alice\\AppData\\Local\\rpcode',
+    'C:\\Users\\alice\\AppData\\Local\\agentpresence',
   )
 })
 

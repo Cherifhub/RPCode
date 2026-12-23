@@ -69,7 +69,7 @@ function translateEvent(payload) {
 }
 
 export default Plugin.define({
-  id: "rpcode",
+  id: "agentpresence",
   setup(ctx) {
     const controller = new AbortController()
     void (async () => {

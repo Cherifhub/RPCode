@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import type { AgentAdapter, Detection } from '../adapters/types.js'
 import { findBinary } from '../lib/binary.js'
-import { rpcodeSocketPath } from '../lib/paths.js'
+import { agentpresenceSocketPath } from '../lib/paths.js'
 import { ensureDaemon } from '../lib/socket-client.js'
 import {
   ADAPTERS,
@@ -36,27 +36,27 @@ function parseArgs(args: string[]): { ok: true; value: InstallArgs } | { ok: fal
         raw = arg.slice('--agents='.length)
       }
       if (raw === undefined || raw.trim().length === 0) {
-        return { ok: false, error: 'rpcode: --agents needs a comma-separated list' }
+        return { ok: false, error: 'agentpresence: --agents needs a comma-separated list' }
       }
       const agents = raw
         .split(',')
         .map((part) => part.trim())
         .filter((part) => part.length > 0)
       if (agents.length === 0) {
-        return { ok: false, error: 'rpcode: --agents needs at least one Agent id' }
+        return { ok: false, error: 'agentpresence: --agents needs at least one Agent id' }
       }
       const validIds = new Set(ADAPTERS.map((adapter) => adapter.id))
       for (const agent of agents) {
         if (!validIds.has(agent)) {
           return {
             ok: false,
-            error: `rpcode: unknown Agent "${agent}". Valid Agents: ${ADAPTERS.map((a) => a.id).join(', ')}`,
+            error: `agentpresence: unknown Agent "${agent}". Valid Agents: ${ADAPTERS.map((a) => a.id).join(', ')}`,
           }
         }
       }
       value.agents = [...new Set(agents)]
     } else {
-      return { ok: false, error: `rpcode: unknown option "${arg}"` }
+      return { ok: false, error: `agentpresence: unknown option "${arg}"` }
     }
   }
   return { ok: true, value }
@@ -70,32 +70,32 @@ function isTransientBinPath(path: string): boolean {
 export function shouldInstallGlobal(ownPath: string, foundOnPath: string | null): boolean {
   const owned = ownPath.replace(/\\/g, '/')
   if (foundOnPath !== null && !isTransientBinPath(foundOnPath)) return false
-  if (!isTransientBinPath(owned) && owned.includes('/node_modules/rpcode/')) return false
+  if (!isTransientBinPath(owned) && owned.includes('/node_modules/agentpresence/')) return false
   return true
 }
 
 function ensureGlobalBinary(ui: Ui, env: NodeJS.ProcessEnv): boolean {
   if (
-    env.RPCODE_NO_GLOBAL_INSTALL === '1' ||
-    env.RPCODE_TEST_NO_GLOBAL === '1' ||
-    env.RPCODE_NO_GLOBAL_INSTALL === 'true'
+    env.AGENTPRESENCE_NO_GLOBAL_INSTALL === '1' ||
+    env.AGENTPRESENCE_TEST_NO_GLOBAL === '1' ||
+    env.AGENTPRESENCE_NO_GLOBAL_INSTALL === 'true'
   ) {
     return true
   }
 
-  const foundOnPath = findBinary('rpcode', env, process.platform)
+  const foundOnPath = findBinary('agentpresence', env, process.platform)
   const ownPath = fileURLToPath(import.meta.url)
   if (!shouldInstallGlobal(ownPath, foundOnPath)) return true
 
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-  const result = spawnSync(npm, ['install', '-g', 'rpcode'], {
+  const result = spawnSync(npm, ['install', '-g', 'agentpresence'], {
     stdio: 'inherit',
     env,
     windowsHide: true,
     shell: process.platform === 'win32',
   })
   if (result.error !== undefined || result.status !== 0) {
-    ui.note('Could not install rpcode globally. Run: npm install -g rpcode')
+    ui.note('Could not install agentpresence globally. Run: npm install -g agentpresence')
     return false
   }
   return true
@@ -113,14 +113,14 @@ export async function runInstall(
   }
   if (parsed.value.help) {
     ui.note(
-      'Usage: rpcode install [--agents claude-code,codex,opencode] [--dry-run]\n' +
-        'Detects supported Agents and installs rpcode hooks for all of them.',
+      'Usage: agentpresence install [--agents claude-code,codex,opencode] [--dry-run]\n' +
+        'Detects supported Agents and installs AgentPresence hooks for all of them.',
     )
     return 0
   }
 
   const { agents, dryRun } = parsed.value
-  ui.intro(dryRun ? 'rpcode install --dry-run' : 'rpcode install')
+  ui.intro(dryRun ? 'agentpresence install --dry-run' : 'agentpresence install')
 
   if (!dryRun && !ensureGlobalBinary(ui, env)) {
     ui.outro('Install aborted')
@@ -186,14 +186,14 @@ export async function runInstall(
   if (installedLabels.length > 0) {
     const config = await loadConfig(env)
     if (!config.enabled) {
-      ui.note('rpcode is disabled in config; Daemon not started.')
+      ui.note('AgentPresence is disabled in config; Daemon not started.')
     } else {
-      const socketPath = rpcodeSocketPath(env, process.platform)
+      const socketPath = agentpresenceSocketPath(env, process.platform)
       const started = await ensureDaemon(socketPath, () => spawnDaemonProcess(env))
       if (started) {
         ui.success('Daemon running')
       } else {
-        ui.note(`Daemon did not start; inspect the socket path ${socketPath} with rpcode doctor.`)
+        ui.note(`Daemon did not start; inspect the socket path ${socketPath} with agentpresence doctor.`)
       }
     }
   }
@@ -202,7 +202,7 @@ export async function runInstall(
     notes.push('Claude Code: approve the workspace trust prompt on first launch so Hooks can run.')
   }
   if (installedLabels.includes('OpenCode')) {
-    notes.push('OpenCode: the rpcode plugin loads automatically on the next start.')
+    notes.push('OpenCode: the AgentPresence plugin loads automatically on the next start.')
   }
   if (notes.length > 0) {
     ui.note(notes.join('\n'), 'Next steps')

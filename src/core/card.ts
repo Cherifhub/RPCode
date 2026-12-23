@@ -1,4 +1,4 @@
-import type { RpcodeConfig } from './config.js'
+import type { AgentPresenceConfig } from './config.js'
 import type { SessionState } from './sessions.js'
 
 export interface PresenceActivity {
@@ -20,7 +20,7 @@ const AGENT_LABELS: Record<string, string> = {
   opencode: 'OpenCode',
 }
 
-export function buildCard(session: SessionState, config: RpcodeConfig): PresenceActivity {
+export function buildCard(session: SessionState, config: AgentPresenceConfig): PresenceActivity {
   const known = Object.prototype.hasOwnProperty.call(AGENT_LABELS, session.agent)
   const label = known ? AGENT_LABELS[session.agent] : session.agent
 
@@ -35,10 +35,10 @@ export function buildCard(session: SessionState, config: RpcodeConfig): Presence
     state: parts.join(' · '),
     timestamps: { start: Math.floor(session.anchorMs / 1000) },
     assets: {
-      large_image: known ? session.agent : 'rpcode',
+      large_image: known ? session.agent : 'agentpresence',
       large_text: label,
-      small_image: 'rpcode',
-      small_text: 'rpcode',
+      small_image: 'agentpresence',
+      small_text: 'agentpresence',
     },
   }
 }

@@ -1,5 +1,5 @@
-import type { RpcodeConfig } from './config.js'
-import type { EventType, RpcodeEvent } from './events.js'
+import type { AgentPresenceConfig } from './config.js'
+import type { EventType, AgentPresenceEvent } from './events.js'
 
 export interface SessionState {
   agent: string
@@ -31,7 +31,7 @@ export class SessionTable {
     return this.#sessions.size
   }
 
-  apply(event: RpcodeEvent, config: RpcodeConfig): void {
+  apply(event: AgentPresenceEvent, config: AgentPresenceConfig): void {
     const key = keyOf(event.agent, event.sessionId)
 
     if (event.type === 'session.ended') {

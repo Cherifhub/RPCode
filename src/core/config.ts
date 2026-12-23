@@ -1,4 +1,4 @@
-export interface RpcodeConfig {
+export interface AgentPresenceConfig {
   enabled: boolean
   clientId: string | null
   discordIpcPath: string | null
@@ -10,7 +10,7 @@ export interface RpcodeConfig {
 
 export const DEFAULT_CLIENT_ID = '1584839578198482977'
 
-export const DEFAULT_CONFIG: RpcodeConfig = Object.freeze({
+export const DEFAULT_CONFIG: AgentPresenceConfig = Object.freeze({
   enabled: true,
   clientId: DEFAULT_CLIENT_ID,
   discordIpcPath: null,
@@ -41,14 +41,14 @@ function positiveMinutes(value: unknown, fallback: number): number {
 export function resolveConfig(
   raw: unknown,
   env: Record<string, string | undefined> = {},
-): RpcodeConfig {
+): AgentPresenceConfig {
   const input = asRecord(raw)
 
   let enabled = bool(input.enabled, DEFAULT_CONFIG.enabled)
-  if (env.RPCODE_DISABLED === '1') enabled = false
+  if (env.AGENTPRESENCE_DISABLED === '1') enabled = false
 
   const clientId =
-    nonEmpty(env.RPCODE_CLIENT_ID) ?? nonEmpty(input.clientId) ?? DEFAULT_CONFIG.clientId
+    nonEmpty(env.AGENTPRESENCE_CLIENT_ID) ?? nonEmpty(input.clientId) ?? DEFAULT_CONFIG.clientId
   const discordIpcPath =
     nonEmpty(env.DISCORD_IPC_PATH) ??
     nonEmpty(input.discordIpcPath) ??

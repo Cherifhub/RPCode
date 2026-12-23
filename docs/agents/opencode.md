@@ -18,7 +18,7 @@ V2 plugins export a default object created by `Plugin.define`:
 import { Plugin } from "@opencode/plugin"
 
 export default Plugin.define({
-  id: "rpcode",
+  id: "agentpresence",
   setup(ctx) {
     const controller = new AbortController()
     void (async () => {
@@ -35,15 +35,15 @@ Local plugin folders are auto-discovered under the OpenCode config directory:
 
 `~/.config/opencode/plugins/<name>/` (or `$XDG_CONFIG_HOME/opencode/plugins/<name>/`).
 
-rpcode installs `index.ts` and `socket-client.mjs` into
-`<configDir>/opencode/plugins/rpcode/`. The plugin is self-contained because OpenCode
+AgentPresence installs `index.ts` and `socket-client.mjs` into
+`<configDir>/opencode/plugins/agentpresence/`. The plugin is self-contained because OpenCode
 loads it directly.
 
 ## Event mapping
 
 V2 event envelope fields: `type`, `created`, `location.directory`, `data`.
 
-| OpenCode V2 event | rpcode Event `type` | Notes |
+| OpenCode V2 event | AgentPresence Event `type` | Notes |
 | --- | --- | --- |
 | `session.created` | `session.started` | `data.sessionID`; `model` from `data.model.id` |
 | `session.step.started` | `prompt.submitted` | `data.sessionID`; `model` from `data.model.id`; each model step starts Thinking |
@@ -69,8 +69,8 @@ Derived fields:
 
 ## Fixtures
 
-`test/fixtures/opencode/<rpcode-event-type>.json` holds one synthetic V2 event envelope per
-rpcode Event type. File basename = expected translated `type`. `tool.finished.json` uses
+`test/fixtures/opencode/<agentpresence-event-type>.json` holds one synthetic V2 event envelope per
+AgentPresence Event type. File basename = expected translated `type`. `tool.finished.json` uses
 `session.tool.success`; `session.tool.failed` has the same mapping. The
 `prompt.submitted.json` fixture uses `session.step.started`; `session.execution.interrupted`
 and `session.idle` both map to `turn.finished`.
@@ -78,9 +78,9 @@ and `session.idle` both map to `turn.finished`.
 ## Plugin socket note
 
 `plugin/socket-client.mjs` is a standalone plain-ESM mirror of the Daemon socket client
-(connect, send one JSON line, 1 s timeout, spawn `rpcode daemon` on a missed connect).
+(connect, send one JSON line, 1 s timeout, spawn `agentpresence daemon` on a missed connect).
 It also mirrors the config path (`XDG_CONFIG_HOME`/`HOME`/`APPDATA`) and disabled gate:
 the plugin skips sending and therefore never spawns the Daemon when config has
-`enabled: false` or `RPCODE_DISABLED=1`. OpenCode loads the plugin without the rpcode
+`enabled: false` or `AGENTPRESENCE_DISABLED=1`. OpenCode loads the plugin without the AgentPresence
 package on its module path, so the mirror must stay in sync with `src/lib/socket-client.ts`
 and `src/lib/paths.ts` if the socket protocol or config path changes.

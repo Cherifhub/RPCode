@@ -1,6 +1,6 @@
 # Discord assets
 
-Discord Rich Presence art is uploaded to the RPCode Discord application (application ID `1584839578198482977`). The keys are **lowercase** and must match the Card builder exactly.
+Discord Rich Presence art is uploaded to the AgentPresence Discord application (application ID `1584839578198482977`). The keys are **lowercase** and must match the Card builder exactly.
 
 ## Files and keys
 
@@ -9,40 +9,43 @@ Discord Rich Presence art is uploaded to the RPCode Discord application (applica
 | Large image for Claude Code Sessions  | [`claude-code.png`](claude-code.png)   | `claude-code` | `large_text`: `Claude Code`  | 1024×1024 PNG  |
 | Large image for Codex Sessions        | [`codex.png`](codex.png)               | `codex`       | `large_text`: `Codex`        | 1024×1024 PNG  |
 | Large image for OpenCode Sessions     | [`opencode.png`](opencode.png)         | `opencode`    | `large_text`: `OpenCode`     | 1024×1024 PNG  |
-| Small image (RPCode logo)             | [`rpcode.png`](rpcode.png)             | `rpcode`      | `small_text`: `rpcode`       | 1024×1024 PNG  |
+| Small image (AgentPresence logo)             | [`agentpresence.png`](agentpresence.png)             | `agentpresence`      | `small_text`: `agentpresence`       | 1024×1024 PNG  |
 
 Discord lowercases uploaded asset keys; uploading with lowercase names avoids mismatches.
 
 <p align="center">
-  <img src="rpcode.png" width="128" height="128" alt="RPCode logo">
+  <img src="agentpresence.png" width="128" height="128" alt="AgentPresence logo">
 </p>
 
 ## Asset sources
 
 | File | Source and rights | Notes |
 | --- | --- | --- |
-| `rpcode.png` | Original RPCode artwork, released under the project MIT License. | Terminal prompt mark on `#181717`; redrawn on 2026-12-22 to avoid Discord Blurple and Clyde-like shapes. |
+| `agentpresence.png` | Original AgentPresence artwork, released under the project MIT License. | Terminal prompt mark on `#181717`; redrawn on 2026-12-22 to avoid Discord Blurple and Clyde-like shapes. |
 | `claude-code.png` | Official Claude Code mark, © Anthropic. | Used only to identify Claude Code Sessions. No endorsement implied. |
 | `codex.png` | Codex/OpenAI mark, © OpenAI. | Used only to identify Codex Sessions. No endorsement implied. |
 | `opencode.png` | Official OpenCode dark logo from https://opencode.ai/brand, © OpenCode/Anomaly. | Downloaded 2026-12-22. Used only to identify OpenCode Sessions. No endorsement implied. |
 
-RPCode is an independent open-source project. RPCode is not affiliated with, sponsored by, or endorsed by Anthropic, OpenAI, Anomaly/OpenCode, or Discord Inc. All names and logos belong to their respective owners.
+AgentPresence is an independent open-source project. AgentPresence is not affiliated with, sponsored by, or endorsed by Anthropic, OpenAI, Anomaly/OpenCode, or Discord Inc. All names and logos belong to their respective owners.
 
 ## Upload checklist (maintainer)
 
-- [x] Create the Discord application named `RPCode` (application ID `1584839578198482977`).
-- [x] Upload the four Rich Presence art assets with the exact keys `claude-code`, `codex`, `opencode`, and `rpcode`.
-- [x] Confirm each key is lowercase and has no spaces or prefix/suffix.
-- [x] Set the application icon to the redrawn `rpcode.png`.
-- [x] Configure the application ID as RPCode's built-in default (`DEFAULT_CLIENT_ID` in `src/core/config.ts`).
-- [x] Verify a live unauthenticated `SET_ACTIVITY` handshake from a **non-tester** Discord account on the maintainer Linux machine (spike gate S1). Passed 2026-12-22 on Vesktop Flatpak (`/run/user/1000/discord-ipc-0`); evidence in `docs/discord-detection.md`.
+- [x] Create the Discord application (application ID `1584839578198482977`).
+- [ ] Rename the Discord application to `AgentPresence`.
+- [x] Upload the three Agent art assets with the exact keys `claude-code`, `codex`, and `opencode`.
+- [ ] Upload the small logo under the exact key `agentpresence` (replaces the old `rpcode` key).
+- [ ] Confirm each key is lowercase and has no spaces or prefix/suffix.
+- [x] Set the application icon to the redrawn `agentpresence.png`.
+- [x] Configure the application ID as AgentPresence's built-in default (`DEFAULT_CLIENT_ID` in `src/core/config.ts`).
+- [x] Verify a live unauthenticated `SET_ACTIVITY` handshake from a **non-tester** Discord account on the maintainer Linux machine (spike gate S1). Passed 2026-12-22 on Vesktop Flatpak (`/run/user/1000/discord-ipc-0`) under the previous `RPCode` name and `rpcode` small asset; evidence in `docs/discord-detection.md`.
+- [ ] After renaming the Discord app and uploading the `agentpresence` small asset, re-run the live OpenCode check and update S1 evidence.
 - [x] Start a Session in OpenCode V2 and confirm the Card shows the OpenCode label, status, elapsed timer, and icons:
   - `details`: Agent label (`Claude Code`, `Codex`, `OpenCode`)
   - `state`: `Ready` / `Thinking` / `Working` / `Idle`
   - `assets.large_image`: matching lowercase Agent key
-  - `assets.small_image`: `rpcode`
+  - `assets.small_image`: `agentpresence`
   - `timestamps.start`: Session anchor in **seconds**
 - [ ] Start live Sessions in Claude Code and Codex to confirm the same Card. **Accepted risk (2026-12-22):** maintainer has no subscription and neither binary is installed; fixtures remain synthetic.
 - [ ] Confirm no optional fields (`project`, `model`, `tool`) appear with default privacy toggles off.
-- [ ] Run `rpcode doctor` and save a screenshot/transcript for the release notes.
-- [ ] Publish the npm package (`rpcode`, D1) and create the GitHub release.
+- [ ] Run `agentpresence doctor` and save a screenshot/transcript for the release notes.
+- [ ] Publish the npm package (`agentpresence`, D1) and create the GitHub release.

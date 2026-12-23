@@ -16,7 +16,7 @@ function packedFiles() {
   })
   assert.equal(result.status, 0, result.stderr || result.stdout)
   const parsed = JSON.parse(result.stdout)
-  const entry = Array.isArray(parsed) ? parsed[0] : parsed.rpcode ?? Object.values(parsed)[0]
+  const entry = Array.isArray(parsed) ? parsed[0] : parsed.agentpresence ?? Object.values(parsed)[0]
   assert.ok(entry && Array.isArray(entry.files), 'npm pack --json returned no file list')
   return entry
 }
@@ -28,7 +28,7 @@ test('npm pack ships dist, OpenCode plugin files, and metadata only', () => {
   assert.ok(paths.includes('package.json'))
   assert.ok(paths.includes('README.md'))
   assert.ok(paths.includes('LICENSE'))
-  assert.ok(paths.includes('dist/bin/rpcode.js'))
+  assert.ok(paths.includes('dist/bin/agentpresence.js'))
   assert.ok(paths.includes('dist/adapters/opencode/plugin/index.ts') || paths.includes('src/adapters/opencode/plugin/index.ts'))
   assert.ok(paths.some((path) => path.endsWith('adapters/opencode/plugin/index.ts')))
   assert.ok(paths.some((path) => path.endsWith('adapters/opencode/plugin/socket-client.mjs')))
@@ -50,7 +50,7 @@ test('npm pack ships dist, OpenCode plugin files, and metadata only', () => {
 
 test('README carries the hero command and docs/assets checklist exist', () => {
   const readme = readFileSync(join(repoRoot, 'README.md'), 'utf8')
-  assert.match(readme, /npx rpcode install/)
+  assert.match(readme, /npx agentpresence install/)
   assert.match(readme, /privacy/i)
   assert.match(readme, /doctor/i)
   assert.match(readme, /uninstall/)

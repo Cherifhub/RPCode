@@ -11,7 +11,7 @@ import { HOOK_COMMAND } from '../../dist/adapters/claude-code/install.js'
 const EVENTS = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop', 'SessionEnd']
 
 async function tempDir(t) {
-  const dir = await mkdtemp(join(tmpdir(), 'rpcode-claude-test-'))
+  const dir = await mkdtemp(join(tmpdir(), 'agentpresence-claude-test-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   return dir
 }
@@ -27,7 +27,7 @@ function isRpcGroup(group) {
 }
 
 test('HOOK_COMMAND is the frozen Claude Code hook string', () => {
-  assert.equal(HOOK_COMMAND, 'rpcode hook claude-code')
+  assert.equal(HOOK_COMMAND, 'agentpresence hook claude-code')
 })
 
 test('detect uses ~/.claude or a claude binary on PATH', async (t) => {
@@ -78,7 +78,7 @@ test('install merges one group per event, preserves user entries, and backs up e
   const result = await claudeCodeAdapter.install({ configDir: root, dryRun: false })
   assert.equal(result.configPath, settingsPath)
   assert.ok(result.backupPath)
-  assert.ok(result.backupPath.startsWith(join(claudeDir, 'settings.json.rpcode-bak.')))
+  assert.ok(result.backupPath.startsWith(join(claudeDir, 'settings.json.agentpresence-bak.')))
   assert.equal(await readFile(result.backupPath, 'utf8'), originalText)
   assert.deepEqual(result.notes, [])
 
@@ -177,7 +177,7 @@ test('corrupt settings.json aborts install and leaves the file byte-identical', 
   assert.deepEqual(await readdir(claudeDir), ['settings.json'])
 })
 
-test('uninstall removes only rpcode entries, preserving user settings and hooks', async (t) => {
+test('uninstall removes only agentpresence entries, preserving user settings and hooks', async (t) => {
   const root = await tempDir(t)
   const claudeDir = join(root, '.claude')
   await mkdir(claudeDir)
@@ -231,7 +231,7 @@ test('uninstall dryRun and corrupt config leave files unchanged/untouched', asyn
   assert.equal(await readFile(settingsPath, 'utf8'), corrupt)
 })
 
-test('uninstall strips rpcode from a mixed group without dropping user hooks', async (t) => {
+test('uninstall strips agentpresence from a mixed group without dropping user hooks', async (t) => {
   const root = await tempDir(t)
   const claudeDir = join(root, '.claude')
   await mkdir(claudeDir)

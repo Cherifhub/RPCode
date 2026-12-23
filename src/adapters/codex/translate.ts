@@ -1,4 +1,4 @@
-import type { EventType, RpcodeEvent } from '../../core/events.js'
+import type { EventType, AgentPresenceEvent } from '../../core/events.js'
 
 const HOOK_EVENT_TYPES: Readonly<Record<string, EventType>> = {
   SessionStart: 'session.started',
@@ -18,7 +18,7 @@ function basename(value: string): string | null {
   return parts.length > 0 ? parts[parts.length - 1] : null
 }
 
-export function translateCodex(payload: unknown): RpcodeEvent | null {
+export function translateCodex(payload: unknown): AgentPresenceEvent | null {
   try {
     if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return null
     const raw = payload as Record<string, unknown>
@@ -31,7 +31,7 @@ export function translateCodex(payload: unknown): RpcodeEvent | null {
     const type = HOOK_EVENT_TYPES[hookEventName]
     if (type === undefined) return null
 
-    const event: RpcodeEvent = {
+    const event: AgentPresenceEvent = {
       version: 1,
       agent: 'codex',
       sessionId,

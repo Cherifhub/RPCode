@@ -24,8 +24,8 @@ test('minimal card hides project/model/tool', () => {
     assets: {
       large_image: 'claude-code',
       large_text: 'Claude Code',
-      small_image: 'rpcode',
-      small_text: 'rpcode',
+      small_image: 'agentpresence',
+      small_text: 'agentpresence',
     },
   })
 })
@@ -62,15 +62,15 @@ test('agent labels and lowcase asset keys map for all v1 Agents', () => {
     assert.equal(card.details, label)
     assert.equal(card.assets.large_image, agent)
     assert.equal(card.assets.large_text, label)
-    assert.equal(card.assets.small_image, 'rpcode')
-    assert.equal(card.assets.small_text, 'rpcode')
+    assert.equal(card.assets.small_image, 'agentpresence')
+    assert.equal(card.assets.small_text, 'agentpresence')
   }
 })
 
-test('unknown agent shows raw id and falls back to the rpcode asset image', () => {
+test('unknown agent shows raw id and falls back to the agentpresence asset image', () => {
   const card = buildCard({ ...session, agent: 'future-agent' }, DEFAULT_CONFIG)
   assert.equal(card.details, 'future-agent')
-  assert.equal(card.assets.large_image, 'rpcode')
+  assert.equal(card.assets.large_image, 'agentpresence')
   assert.equal(card.assets.large_text, 'future-agent')
 })
 

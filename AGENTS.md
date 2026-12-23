@@ -1,6 +1,6 @@
 # AGENTS.md
 
-RPCode is a Discord Rich Presence tool for coding Agents. One Daemon owns one Discord IPC connection and shows the best live Session as a Card. Display name: **RPCode**. Slug, package name, command, and asset keys: **rpcode**.
+AgentPresence is a Discord Rich Presence tool for coding Agents. One Daemon owns one Discord IPC connection and shows the best live Session as a Card. Display name: **AgentPresence**. Slug, package name, command, and asset keys: **agentpresence**.
 
 Read [GLOSSARY.md](GLOSSARY.md) before naming anything. The project words (Agent, Session, Presence, Card, Hook, Event, Adapter, Daemon, Card builder) have no synonyms.
 
@@ -40,7 +40,7 @@ Run `npm test` before every commit. It must pass on Linux, macOS, and Windows; C
 - **Privacy defaults stay off.** `shareProject`, `shareModel`, and `shareTool` default to `false`, and the Daemon drops those fields at ingest unless the matching toggle is on. Never send prompts, responses, file contents, transcripts, or generated summaries.
 - **The Hook is invisible to the Agent.** It reads bounded stdin (1 MB), sends at most one Event, prints `{}`, always exits 0, and catches every error.
 - **Hot paths stay dependency-free.** Only `src/cli/ui.ts` may import `@clack/prompts`, and only by dynamic import. Hook, Daemon, and Discord paths import zero npm packages.
-- **Card keys are frozen.** Asset keys are lowercase: `claude-code`, `codex`, `opencode`, `rpcode`. Timestamps are seconds. Card shape is fixed by decision G1.
+- **Card keys are frozen.** Asset keys are lowercase: `claude-code`, `codex`, `opencode`, `agentpresence`. Timestamps are seconds. Card shape is fixed by decision G1.
 - **The Discord client ID is public, not a secret.** Never commit a Client Secret, bot token, or user token. `DEFAULT_CLIENT_ID` in `src/core/config.ts` is the public application ID.
 - **Sockets, not ports.** Hooks and the plugin talk to the Daemon over a local Unix socket or Windows named pipe. No TCP listener.
 - **OpenCode V2 only.** The plugin source under `src/adapters/opencode/plugin/` is copied byte-for-byte at install time and is excluded from `tsc`. It must stay in sync with `src/lib/socket-client.ts` and `src/lib/paths.ts`.
@@ -53,7 +53,7 @@ Run `npm test` before every commit. It must pass on Linux, macOS, and Windows; C
 - Add or update a test for every behavior change. Prefer a fixture named after the Event it produces.
 - Update the matching doc when a protocol, path, or user-visible behavior changes.
 - Do not commit `.opencode/`, `.superpowers/`, `dist/`, `node_modules/`, or backup files.
-- Do not leave `rpcode daemon` processes running after tests.
+- Do not leave `agentpresence daemon` processes running after tests.
 
 ## Release gates
 

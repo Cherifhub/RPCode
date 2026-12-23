@@ -9,10 +9,10 @@ import { detectCodex } from '../../dist/adapters/codex/detect.js'
 import { HOOK_COMMAND } from '../../dist/adapters/codex/install.js'
 
 const EVENTS = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop', 'SessionEnd']
-const TRUST_NOTE = 'Codex: run /hooks and trust rpcode'
+const TRUST_NOTE = 'Codex: run /hooks and trust AgentPresence'
 
 async function tempDir(t) {
-  const dir = await mkdtemp(join(tmpdir(), 'rpcode-codex-test-'))
+  const dir = await mkdtemp(join(tmpdir(), 'agentpresence-codex-test-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   return dir
 }
@@ -28,7 +28,7 @@ function isRpcGroup(group) {
 }
 
 test('HOOK_COMMAND is the frozen Codex hook string', () => {
-  assert.equal(HOOK_COMMAND, 'rpcode hook codex')
+  assert.equal(HOOK_COMMAND, 'agentpresence hook codex')
 })
 
 test('detect uses CODEX_HOME, ~/.codex, or a codex binary on PATH', async (t) => {
@@ -69,7 +69,7 @@ test('detect uses CODEX_HOME, ~/.codex, or a codex binary on PATH', async (t) =>
   assert.equal(byBinary.configPath, join(root2, '.codex', 'hooks.json'))
 })
 
-test('install creates hooks.json with rpcode groups and the trust note', async (t) => {
+test('install creates hooks.json with agentpresence groups and the trust note', async (t) => {
   const root = await tempDir(t)
   const configPath = join(root, '.codex', 'hooks.json')
   const result = await codexAdapter.install({ configDir: root, dryRun: false })
@@ -106,7 +106,7 @@ test('install merges one group per event, preserves user entries, and backs up e
   assert.equal(result.notes.length, 1)
   assert.equal(result.notes[0], TRUST_NOTE)
   assert.ok(result.backupPath)
-  assert.ok(result.backupPath.startsWith(join(codexDir, 'hooks.json.rpcode-bak.')))
+  assert.ok(result.backupPath.startsWith(join(codexDir, 'hooks.json.agentpresence-bak.')))
   assert.equal(await readFile(result.backupPath, 'utf8'), originalText)
 
   const merged = JSON.parse(await readFile(hooksPath, 'utf8'))
@@ -170,7 +170,7 @@ test('corrupt hooks.json aborts install and leaves the file byte-identical', asy
   }
 })
 
-test('uninstall removes only rpcode entries and preserves user settings and hooks', async (t) => {
+test('uninstall removes only agentpresence entries and preserves user settings and hooks', async (t) => {
   const root = await tempDir(t)
   const codexDir = join(root, '.codex')
   await mkdir(codexDir)
@@ -223,7 +223,7 @@ test('install and uninstall honor CODEX_HOME', async (t) => {
   assert.deepEqual(JSON.parse(await readFile(hooksPath, 'utf8')), {})
 })
 
-test('uninstall strips rpcode from a mixed group without dropping user hooks', async (t) => {
+test('uninstall strips agentpresence from a mixed group without dropping user hooks', async (t) => {
   const root = await tempDir(t)
   const codexDir = join(root, '.codex')
   await mkdir(codexDir)

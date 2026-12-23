@@ -1,6 +1,6 @@
 import type { PresenceActivity } from '../core/card.js'
 import { buildCard } from '../core/card.js'
-import type { RpcodeConfig } from '../core/config.js'
+import type { AgentPresenceConfig } from '../core/config.js'
 import type { SessionTable } from '../core/sessions.js'
 import type { DiscordIpcClient } from '../discord/ipc.js'
 
@@ -8,7 +8,7 @@ export const MIN_PUBLISH_INTERVAL_MS = 5_000
 
 export interface PublisherDeps {
   table: SessionTable
-  config: RpcodeConfig
+  config: AgentPresenceConfig
   discord: Pick<DiscordIpcClient, 'connected' | 'setActivity'>
   now?: () => number
 }
