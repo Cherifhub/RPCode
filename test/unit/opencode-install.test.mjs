@@ -199,10 +199,13 @@ test('installed socket-client honors disabled config, XDG_CONFIG_HOME, and AGENT
 
   const home = join(root, 'home')
   await mkdir(home)
-  assert.equal(agentpresenceConfigPath({ HOME: home }, 'linux'), join(home, '.config', 'agentpresence', 'config.json'))
   assert.equal(
-    agentpresenceConfigPath({ XDG_CONFIG_HOME: join(root, 'xdg') }, 'linux'),
-    join(root, 'xdg', 'agentpresence', 'config.json'),
+    agentpresenceConfigPath({ HOME: '/home/alice' }, 'linux'),
+    '/home/alice/.config/agentpresence/config.json',
+  )
+  assert.equal(
+    agentpresenceConfigPath({ XDG_CONFIG_HOME: '/xdg' }, 'linux'),
+    '/xdg/agentpresence/config.json',
   )
   assert.equal(
     agentpresenceConfigPath({ APPDATA: 'C:\\Users\\alice\\AppData\\Roaming' }, 'win32'),
