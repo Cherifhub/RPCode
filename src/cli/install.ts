@@ -114,7 +114,7 @@ export async function runInstall(
   if (parsed.value.help) {
     ui.note(
       'Usage: agentpresence install [--agents claude-code,codex,opencode] [--dry-run]\n' +
-        'Detects supported Agents and installs AgentPresence hooks for all of them.',
+        'Detects supported Agents and installs Agent Presence hooks for all of them.',
     )
     return 0
   }
@@ -186,7 +186,7 @@ export async function runInstall(
   if (installedLabels.length > 0) {
     const config = await loadConfig(env)
     if (!config.enabled) {
-      ui.note('AgentPresence is disabled in config; Daemon not started.')
+      ui.note('Agent Presence is disabled in config; Daemon not started.')
     } else {
       const socketPath = agentpresenceSocketPath(env, process.platform)
       const started = await ensureDaemon(socketPath, () => spawnDaemonProcess(env))
@@ -202,7 +202,7 @@ export async function runInstall(
     notes.push('Claude Code: approve the workspace trust prompt on first launch so Hooks can run.')
   }
   if (installedLabels.includes('OpenCode')) {
-    notes.push('OpenCode: the AgentPresence plugin loads automatically on the next start.')
+    notes.push('OpenCode: the Agent Presence plugin loads automatically on the next start.')
   }
   if (notes.length > 0) {
     ui.note(notes.join('\n'), 'Next steps')

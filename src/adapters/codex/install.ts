@@ -9,8 +9,8 @@ import {
 import type { InstallContext, InstallResult } from '../types.js'
 
 export const HOOK_COMMAND = 'agentpresence hook codex'
-export const TRUST_NOTE = 'Codex: run /hooks and trust AgentPresence'
-export const HOOKS_DESCRIPTION = 'AgentPresence hooks'
+export const TRUST_NOTE = 'Codex: run /hooks and trust Agent Presence'
+export const HOOKS_DESCRIPTION = 'Agent Presence hooks'
 
 export const CODEX_EVENTS = [
   'SessionStart',

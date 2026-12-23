@@ -172,7 +172,7 @@ test('install detects all 3 agents, second run is a no-op, uninstall preserves u
   assert.match(firstOut, /Claude Code/)
   assert.match(firstOut, /Codex/)
   assert.match(firstOut, /OpenCode/)
-  assert.match(firstOut, /Codex: run \/hooks and trust AgentPresence/)
+  assert.match(firstOut, /Codex: run \/hooks and trust Agent Presence/)
 
   const claude = JSON.parse(await readFile(claudePath, 'utf8'))
   assert.deepEqual(claude.custom, { keep: true })

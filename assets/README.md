@@ -1,6 +1,6 @@
 # Discord assets
 
-Discord Rich Presence art is uploaded to the Discord application displayed as `Agent Presence` (project name AgentPresence, application ID `1584839578198482977`). The keys are **lowercase** and must match the Card builder exactly.
+Discord Rich Presence art is uploaded to the Discord application displayed as `Agent Presence` (project name Agent Presence, application ID `1584839578198482977`). The keys are **lowercase** and must match the Card builder exactly.
 
 ## Files and keys
 
@@ -9,24 +9,24 @@ Discord Rich Presence art is uploaded to the Discord application displayed as `A
 | Large image for Claude Code Sessions  | [`claude-code.png`](claude-code.png)   | `claude-code` | `large_text`: `Claude Code`  | 1024×1024 PNG  |
 | Large image for Codex Sessions        | [`codex.png`](codex.png)               | `codex`       | `large_text`: `Codex`        | 1024×1024 PNG  |
 | Large image for OpenCode Sessions     | [`opencode.png`](opencode.png)         | `opencode`    | `large_text`: `OpenCode`     | 1024×1024 PNG  |
-| Small image (AgentPresence logo)             | [`agentpresence.png`](agentpresence.png)             | `agentpresence`      | `small_text`: `agentpresence`       | 1024×1024 PNG  |
+| Small image (Agent Presence logo)             | [`agentpresence.png`](agentpresence.png)             | `agentpresence`      | `small_text`: `agentpresence`       | 1024×1024 PNG  |
 
 Discord lowercases uploaded asset keys; uploading with lowercase names avoids mismatches.
 
 <p align="center">
-  <img src="agentpresence.png" width="128" height="128" alt="AgentPresence logo">
+  <img src="agentpresence.png" width="128" height="128" alt="Agent Presence logo">
 </p>
 
 ## Asset sources
 
 | File | Source and rights | Notes |
 | --- | --- | --- |
-| `agentpresence.png` | Original AgentPresence artwork, released under the project MIT License. | Terminal prompt mark on `#181717`; redrawn on 2026-12-22 to avoid Discord Blurple and Clyde-like shapes. |
+| `agentpresence.png` | Original Agent Presence artwork, released under the project MIT License. | Terminal prompt mark on `#181717`; redrawn on 2026-12-22 to avoid Discord Blurple and Clyde-like shapes. |
 | `claude-code.png` | Official Claude Code mark, © Anthropic. | Used only to identify Claude Code Sessions. No endorsement implied. |
 | `codex.png` | Codex/OpenAI mark, © OpenAI. | Used only to identify Codex Sessions. No endorsement implied. |
 | `opencode.png` | Official OpenCode dark logo from https://opencode.ai/brand, © OpenCode/Anomaly. | Downloaded 2026-12-22. Used only to identify OpenCode Sessions. No endorsement implied. |
 
-AgentPresence is an independent open-source project. AgentPresence is not affiliated with, sponsored by, or endorsed by Anthropic, OpenAI, Anomaly/OpenCode, or Discord Inc. All names and logos belong to their respective owners.
+Agent Presence is an independent open-source project. Agent Presence is not affiliated with, sponsored by, or endorsed by Anthropic, OpenAI, Anomaly/OpenCode, or Discord Inc. All names and logos belong to their respective owners.
 
 ## Upload checklist (maintainer)
 
@@ -36,7 +36,7 @@ AgentPresence is an independent open-source project. AgentPresence is not affili
 - [x] Upload the small logo under the exact key `agentpresence` (replaces the old `rpcode` key; uploaded 2026-12-23).
 - [x] Confirm each key is lowercase and has no spaces or prefix/suffix.
 - [x] Set the application icon to the redrawn `agentpresence.png`.
-- [x] Configure the application ID as AgentPresence's built-in default (`DEFAULT_CLIENT_ID` in `src/core/config.ts`).
+- [x] Configure the application ID as Agent Presence's built-in default (`DEFAULT_CLIENT_ID` in `src/core/config.ts`).
 - [x] Verify a live unauthenticated `SET_ACTIVITY` handshake from a **non-tester** Discord account on the maintainer Linux machine (spike gate S1). Passed 2026-12-22 on Vesktop Flatpak (`/run/user/1000/discord-ipc-0`) under the previous `RPCode` name and `rpcode` small asset; evidence in `docs/discord-detection.md`.
 - [ ] After renaming the Discord app to `Agent Presence` and uploading the new `agentpresence` small asset, re-run the live OpenCode check and update S1 evidence. The Card should show `Agent Presence / OpenCode / Thinking` with the new small logo.
 - [x] Start a Session in OpenCode V2 and confirm the Card shows the OpenCode label, status, elapsed timer, and icons:

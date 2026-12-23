@@ -1,6 +1,6 @@
 # AGENTS.md
 
-AgentPresence is a Discord Rich Presence tool for coding Agents. One Daemon owns one Discord IPC connection and shows the best live Session as a Card. Display name: **AgentPresence**. Slug, package name, command, and asset keys: **agentpresence**.
+Agent Presence is a Discord Rich Presence tool for coding Agents. One Daemon owns one Discord IPC connection and shows the best live Session as a Card. Display name: **Agent Presence**. Slug, package name, command, and asset keys: **agentpresence**. Repository URLs keep `Cherifhub/AgentPresence`.
 
 Read [GLOSSARY.md](GLOSSARY.md) before naming anything. The project words (Agent, Session, Presence, Card, Hook, Event, Adapter, Daemon, Card builder) have no synonyms.
 

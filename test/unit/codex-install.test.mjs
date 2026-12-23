@@ -9,7 +9,7 @@ import { detectCodex } from '../../dist/adapters/codex/detect.js'
 import { HOOK_COMMAND } from '../../dist/adapters/codex/install.js'
 
 const EVENTS = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop', 'SessionEnd']
-const TRUST_NOTE = 'Codex: run /hooks and trust AgentPresence'
+const TRUST_NOTE = 'Codex: run /hooks and trust Agent Presence'
 
 async function tempDir(t) {
   const dir = await mkdtemp(join(tmpdir(), 'agentpresence-codex-test-'))

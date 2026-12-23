@@ -8,14 +8,14 @@ const HELP = `agentpresence — Discord Rich Presence for coding agents
 Usage: agentpresence <command> [options]
 
 Commands:
-  install [--agents a,b] [--dry-run]  Detect Agents and install AgentPresence hooks
-  uninstall [--purge]                 Remove AgentPresence hooks (and config/state with --purge)
+  install [--agents a,b] [--dry-run]  Detect Agents and install Agent Presence hooks
+  uninstall [--purge]                 Remove Agent Presence hooks (and config/state with --purge)
   status                              Show Daemon, config, and Agent install state
   doctor                              Diagnose Agents, Daemon socket, and Discord IPC
-  on | off                            Enable or disable AgentPresence
+  on | off                            Enable or disable Agent Presence
   hook <agent>                        Agent Hook entry point (reads JSON on stdin)
-  daemon                              Run the AgentPresence Daemon in the foreground
-  --version                           Print the AgentPresence version
+  daemon                              Run the Agent Presence Daemon in the foreground
+  --version                           Print the Agent Presence version
   --help                              Show this help
 `
 

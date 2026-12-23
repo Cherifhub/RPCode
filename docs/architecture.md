@@ -1,4 +1,4 @@
-# AgentPresence architecture
+# Agent Presence architecture
 
 Status: v1 implemented against the approved design spec (`docs/superpowers/specs/2026-12-21-rpcode-design.md`). Live Discord IPC (S1) passed on 2026-12-22; live Claude Code/Codex Hook capture (S3) is an accepted risk because no subscription is available. See [Current state & release gates](#current-state--release-gates).
 
@@ -12,9 +12,9 @@ OpenCode V2 plugin ──┘                └── Card builder (pure, in cor
 
 - **Hook / OpenCode V2 plugin** — Agent lifecycle signals. Claude Code and Codex run `agentpresence hook <agent>`; the OpenCode V2 plugin subscribes to `ctx.event.subscribe` inside OpenCode.
 - **Adapter** — per-Agent `detect()`, `install(ctx)`, `uninstall(ctx)`, and pure `translate(payload)`.
-- **Event** — one normalized AgentPresence message. Adapters produce Events; nothing else does.
+- **Event** — one normalized Agent Presence message. Adapters produce Events; nothing else does.
 - **Daemon** — single background process. Owns the local agentpresence socket, Session table, Card builder, publisher, and the one Discord IPC connection.
-- **Discord IPC** — hand-rolled Discord framing over `node:net` to the local Discord client socket (or Windows named pipe). No TCP ports, no AgentPresence server, no telemetry.
+- **Discord IPC** — hand-rolled Discord framing over `node:net` to the local Discord client socket (or Windows named pipe). No TCP ports, no Agent Presence server, no telemetry.
 
 Dependency rule: `core/` imports nothing. Adapters know Agent words only. `discord/` knows the wire protocol only. `daemon/` wires core + discord + socket server. `cli/` wires adapters + daemon control. `bin/` dispatches one command. No cycles. Only `src/cli/ui.ts` imports `@clack/prompts` (dynamically, TTY only); Hook, Daemon, and Discord paths import zero npm packages.
 
@@ -88,7 +88,7 @@ The built-in Discord application client ID is `DEFAULT_CLIENT_ID = 1584839578198
 Each Adapter exports `detect()`, `install(ctx)`, `uninstall(ctx)`, and `translate(payload)`. Detection uses an Agent config dir or its binary on `PATH` (filesystem scan, no shell).
 
 - **Claude Code** — detects `~/.claude/` or `claude`; config `~/.claude/settings.json`; merges Hook groups for `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`, `SessionEnd` with command `agentpresence hook claude-code`; preserves user entries; backs up changed files; corrupt JSON aborts that Agent untouched.
-- **Codex** — detects `$CODEX_HOME/` (default `~/.codex/`) or `codex`; config `hooks.json`; same six Hook events with the frozen command `agentpresence hook codex`; adds `description: "AgentPresence hooks"` only when creating a new file; notes `/hooks` trust. Frozen command strings are required for Codex trust stability.
+- **Codex** — detects `$CODEX_HOME/` (default `~/.codex/`) or `codex`; config `hooks.json`; same six Hook events with the frozen command `agentpresence hook codex`; adds `description: "Agent Presence hooks"` only when creating a new file; notes `/hooks` trust. Frozen command strings are required for Codex trust stability.
 - **OpenCode V2 only** — detects `$XDG_CONFIG_HOME/opencode/` (default `~/.config/opencode/`) or `opencode`; copies `index.ts` + `socket-client.mjs` byte-identically to `<config>/opencode/plugins/agentpresence/`, leaving sibling user plugins alone; plugin listens to V2 events, translates them with the same mapping, and sends Events to the Daemon socket with on-demand Daemon spawn. Event names and payload shapes are recorded in `docs/agents/opencode.md`. Like the Hook path, the plugin skips sending when config has `enabled: false` or `AGENTPRESENCE_DISABLED=1`, avoiding Daemon spawns while off.
 
 Install context convention: Claude Code and Codex adapters receive the home root as `configDir`; OpenCode receives the config base (`$XDG_CONFIG_HOME` or `~/.config`) so it installs into `<base>/opencode/plugins/agentpresence/`. Hook environment variable names (`HOME`, `XDG_CONFIG_HOME`, `CODEX_HOME`) are honored by the corresponding detectors; the install context also carries the environment so Codex installs/uninstalls to `$CODEX_HOME/hooks.json` when `CODEX_HOME` is set. `agentpresence hook <agent>` skips sending when config is disabled or `AGENTPRESENCE_DISABLED=1`, so disabled Hooks never spawn or wait for the Daemon. Config writes preserve existing file permissions and follow symlinks to their target; backups keep the source mode.
@@ -100,7 +100,7 @@ Hook program (`agentpresence hook <agent>`): reads stdin with a 1 MB budget → 
 Commands: `install [--agents a,b] [--dry-run]`, `uninstall [--purge]`, `status`, `doctor`, `on`, `off`, `hook <agent>`, hidden `daemon`, plus `--version`/`--help`.
 
 - **install** — ensures `agentpresence` is available globally (`npm install -g agentpresence` unless already on `PATH` / from an installed location; skipped with `AGENTPRESENCE_NO_GLOBAL_INSTALL=1`), detects Agents, runs every detected/supported Adapter (or `--agents` subset), writes default config if absent, starts the Daemon, prints summaries + per-Agent next steps. `--dry-run` detects and prints the plan without writing or starting anything. A corrupt Agent config increments failures and exits non-zero while other Agents still install.
-- **uninstall** — removes only AgentPresence Hooks/plugin folders; stops the Daemon. `--purge` also removes config and AgentPresence runtime state.
+- **uninstall** — removes only Agent Presence Hooks/plugin folders; stops the Daemon. `--purge` also removes config and Agent Presence runtime state.
 - **status** — Daemon socket probe, config path + enabled state, per-Agent detected/installed state.
 - **doctor** — version, Node version, config path plus invalid-config notice, client ID configured/not-set status, per-Agent detection signals + installed state, Daemon socket state (including stale socket warning), live Discord socket probe with candidate paths or a plain "not found" explanation (including that browser Discord is unsupported). Exit 0 even when Discord is missing.
 - **on/off** — flips `enabled` in config; `off` also stops the Daemon and clears Presence.
@@ -113,7 +113,7 @@ Config: `$XDG_CONFIG_HOME/agentpresence/config.json` (default `~/.config/agentpr
 - `node --test` plain `.mjs` tests run against compiled `dist/`, including fake Discord IPC servers and fake Agent fixtures. No network or real Discord is required.
 - `test/integration/pack.test.mjs` checks `npm pack --dry-run` only ships `dist/**`, `src/adapters/opencode/plugin/**`, `package.json`, `README.md`, `LICENSE` — no tests, docs, or other sources — and stays well under the 2 MB install target (currently ~26 KB packed).
 - CI (`.github/workflows/ci.yml`): GitHub Actions matrix Linux/macOS/Windows × Node 20/22: `npm ci`, `npm run build`, `npm test` (decision I1).
-- Maintainer live checks: run a real Discord client with the AgentPresence application ID and verify Presence from a non-tester account; run Claude Code and Codex sessions with their live Hook payloads; then publish npm package (D1: try unscoped `agentpresence`) and GitHub release.
+- Maintainer live checks: run a real Discord client with the Agent Presence application ID and verify Presence from a non-tester account; run Claude Code and Codex sessions with their live Hook payloads; then publish npm package (D1: try unscoped `agentpresence`) and GitHub release.
 
 ## Current state & release gates
 

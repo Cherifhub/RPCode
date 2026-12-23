@@ -15,7 +15,7 @@ Create it when missing; preserve existing user groups when present:
 
 ```json
 {
-  "description": "AgentPresence hooks",
+  "description": "Agent Presence hooks",
   "hooks": {
     "SessionStart": [
       { "matcher": "", "hooks": [{ "type": "command", "command": "agentpresence hook codex" }] }
@@ -29,14 +29,14 @@ Events installed: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse
 trust against a hash of the exact hook definition; never template the command with
 versions, paths, or environment values.
 
-After install, Codex prints a warning to review hooks. Open `/hooks` and trust AgentPresence.
+After install, Codex prints a warning to review hooks. Open `/hooks` and trust Agent Presence.
 
 ## Input fields
 
 Common fields: `session_id`, `cwd`, `hook_event_name`, `model` (active model slug),
 `transcript_path` (unstable, unused).
 
-Event-specific fields used by AgentPresence:
+Event-specific fields used by Agent Presence:
 
 - `SessionStart`: `source`.
 - `UserPromptSubmit`: `prompt` (must never leave the Hook), `turn_id`.
@@ -65,7 +65,7 @@ Event-specific fields used by AgentPresence:
 
 ## Fixtures
 
-`test/fixtures/codex/<agentpresence-event-type>.json` holds one synthetic Hook payload per AgentPresence
+`test/fixtures/codex/<agentpresence-event-type>.json` holds one synthetic Hook payload per Agent Presence
 Event type, using the documented field names above. File basename = expected translated
 `type`. Live-captured payloads can replace them without changing field names.
 

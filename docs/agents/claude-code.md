@@ -32,7 +32,7 @@ Events installed: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse
 Common fields: `session_id`, `cwd`, `hook_event_name`, `transcript_path` (unstable,
 unused), optional `prompt_id`, `permission_mode`, `agent_id`, `agent_type`.
 
-Event-specific fields used by AgentPresence:
+Event-specific fields used by Agent Presence:
 
 - `SessionStart`: `source`, optional `model` (present when an active model is known).
 - `UserPromptSubmit`: `prompt` (must never leave the Hook).
@@ -62,7 +62,7 @@ Event-specific fields used by AgentPresence:
 ## Fixtures
 
 `test/fixtures/claude-code/<agentpresence-event-type>.json` holds one synthetic Hook payload
-per AgentPresence Event type, using the documented field names above. File basename = expected
+per Agent Presence Event type, using the documented field names above. File basename = expected
 translated `type`. Live-captured payloads can replace them without changing field names.
 
 ## Output contract

@@ -59,12 +59,12 @@ export async function runSetEnabled(
 
   const path = await setConfigEnabled(enabled, env)
   if (enabled) {
-    console.log(`AgentPresence enabled (${path})`)
+    console.log(`Agent Presence enabled (${path})`)
     return 0
   }
 
   const socketPath = agentpresenceSocketPath(env, process.platform)
   const stopped = await stopDaemon(socketPath)
-  console.log(`AgentPresence disabled (${path})${stopped ? '; Daemon stopped and Presence cleared' : ''}`)
+  console.log(`Agent Presence disabled (${path})${stopped ? '; Daemon stopped and Presence cleared' : ''}`)
   return 0
 }
