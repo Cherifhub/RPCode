@@ -40,11 +40,11 @@ Live result on Linux (Ubuntu 26.04, Wayland, Vesktop Flatpak):
 - A separate normal Discord account (not owner, not on the `App Testers` list) saw the same live Card: `RPCode / OpenCode / Thinking / 0:08`.
 - No Discord application approval or publish step was needed for that non-tester view.
 
-> **Rename pending:** the project is now AgentPresence. Rename the Discord application to
-> `AgentPresence` and upload `assets/agentpresence.png` under the small asset key
+> **Rename in progress (2026-12-23):** the Discord application is renamed to `Agent Presence`
+> and the new logo `assets/agentpresence.png` is uploaded under small asset key
 > `agentpresence`. The three Agent keys stay `claude-code`, `codex`, and `opencode`.
-> Re-run the live OpenCode check and update this evidence; the Card should show
-> `AgentPresence / OpenCode / Thinking` with small image `agentpresence`.
+> Live re-verification is pending: the Card should show `Agent Presence / OpenCode / Thinking`
+> with small image `agentpresence` and the new logo. Update this evidence after the live check.
 
 If Discord rejects a non-tester with error `4006`, keep the shipped default but document
 the per-user `clientId` / `AGENTPRESENCE_CLIENT_ID` override as the fallback (decision E1 note).

@@ -200,9 +200,9 @@ See [AGENTS.md](AGENTS.md) for coding-agent conventions and [GLOSSARY.md](GLOSSA
 
 ### Maintainer release checklist
 
-Discord Rich Presence assets belong to the AgentPresence Discord application. Keys are lowercase and must match exactly:
+Discord Rich Presence assets belong to the Discord application displayed as `Agent Presence` (project name AgentPresence). Keys are lowercase and must match exactly:
 
-- [ ] `agentpresence` — AgentPresence logo, 1024×1024 PNG (upload after renaming the Discord app to AgentPresence)
+- [x] `agentpresence` — AgentPresence logo, 1024×1024 PNG (uploaded after renaming the Discord app to `Agent Presence`)
 - [x] `claude-code` — Claude Code Agent icon, 1024×1024 PNG
 - [x] `codex` — Codex Agent icon, 1024×1024 PNG
 - [x] `opencode` — OpenCode Agent icon, 1024×1024 PNG
@@ -213,4 +213,4 @@ See [assets/README.md](assets/README.md) for the full checklist, asset sources, 
 
 AgentPresence is an independent open-source project. AgentPresence is not affiliated with, sponsored by, or endorsed by Anthropic, OpenAI, Anomaly/OpenCode, or Discord Inc. Claude Code, Codex, OpenCode, Discord, Clyde, and related names and logos belong to their respective owners and are used only to identify the corresponding product or Agent.
 
-AgentPresence is released under the [MIT License](LICENSE).
+AgentPresence is released under the [MIT License](LICENSE). Terms: [TERMS.md](TERMS.md) · Privacy: [PRIVACY.md](PRIVACY.md).

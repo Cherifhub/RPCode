@@ -1,6 +1,6 @@
 # Discord assets
 
-Discord Rich Presence art is uploaded to the AgentPresence Discord application (application ID `1584839578198482977`). The keys are **lowercase** and must match the Card builder exactly.
+Discord Rich Presence art is uploaded to the Discord application displayed as `Agent Presence` (project name AgentPresence, application ID `1584839578198482977`). The keys are **lowercase** and must match the Card builder exactly.
 
 ## Files and keys
 
@@ -31,14 +31,14 @@ AgentPresence is an independent open-source project. AgentPresence is not affili
 ## Upload checklist (maintainer)
 
 - [x] Create the Discord application (application ID `1584839578198482977`).
-- [ ] Rename the Discord application to `AgentPresence`.
+- [x] Rename the Discord application to `Agent Presence` (2026-12-23).
 - [x] Upload the three Agent art assets with the exact keys `claude-code`, `codex`, and `opencode`.
-- [ ] Upload the small logo under the exact key `agentpresence` (replaces the old `rpcode` key).
-- [ ] Confirm each key is lowercase and has no spaces or prefix/suffix.
+- [x] Upload the small logo under the exact key `agentpresence` (replaces the old `rpcode` key; uploaded 2026-12-23).
+- [x] Confirm each key is lowercase and has no spaces or prefix/suffix.
 - [x] Set the application icon to the redrawn `agentpresence.png`.
 - [x] Configure the application ID as AgentPresence's built-in default (`DEFAULT_CLIENT_ID` in `src/core/config.ts`).
 - [x] Verify a live unauthenticated `SET_ACTIVITY` handshake from a **non-tester** Discord account on the maintainer Linux machine (spike gate S1). Passed 2026-12-22 on Vesktop Flatpak (`/run/user/1000/discord-ipc-0`) under the previous `RPCode` name and `rpcode` small asset; evidence in `docs/discord-detection.md`.
-- [ ] After renaming the Discord app and uploading the `agentpresence` small asset, re-run the live OpenCode check and update S1 evidence.
+- [ ] After renaming the Discord app to `Agent Presence` and uploading the new `agentpresence` small asset, re-run the live OpenCode check and update S1 evidence. The Card should show `Agent Presence / OpenCode / Thinking` with the new small logo.
 - [x] Start a Session in OpenCode V2 and confirm the Card shows the OpenCode label, status, elapsed timer, and icons:
   - `details`: Agent label (`Claude Code`, `Codex`, `OpenCode`)
   - `state`: `Ready` / `Thinking` / `Working` / `Idle`
