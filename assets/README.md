@@ -38,7 +38,7 @@ Agent Presence is an independent open-source project. Agent Presence is not affi
 - [x] Set the application icon to the redrawn `agentpresence.png`.
 - [x] Configure the application ID as Agent Presence's built-in default (`DEFAULT_CLIENT_ID` in `src/core/config.ts`).
 - [x] Verify a live unauthenticated `SET_ACTIVITY` handshake from a **non-tester** Discord account on the maintainer Linux machine (spike gate S1). Passed 2026-12-22 on Vesktop Flatpak (`/run/user/1000/discord-ipc-0`) under the previous `RPCode` name and `rpcode` small asset; evidence in `docs/discord-detection.md`.
-- [ ] After renaming the Discord app to `Agent Presence` and uploading the new `agentpresence` small asset, re-run the live OpenCode check and update S1 evidence. The Card should show `Agent Presence / OpenCode / Thinking` with the new small logo.
+- [x] After renaming the Discord app to `Agent Presence` and uploading the new `agentpresence` small asset, re-run the live OpenCode check and update S1 evidence. Re-verified 2026-12-23: Card showed `Agent Presence / OpenCode / Thinking` with the new small logo and counting timer.
 - [x] Start a Session in OpenCode V2 and confirm the Card shows the OpenCode label, status, elapsed timer, and icons:
   - `details`: Agent label (`Claude Code`, `Codex`, `OpenCode`)
   - `state`: `Ready` / `Thinking` / `Working` / `Idle`
@@ -46,6 +46,6 @@ Agent Presence is an independent open-source project. Agent Presence is not affi
   - `assets.small_image`: `agentpresence`
   - `timestamps.start`: Session anchor in **seconds**
 - [ ] Start live Sessions in Claude Code and Codex to confirm the same Card. **Accepted risk (2026-12-22):** maintainer has no subscription and neither binary is installed; fixtures remain synthetic.
-- [ ] Confirm no optional fields (`project`, `model`, `tool`) appear with default privacy toggles off.
+- [x] Confirm no optional fields (`project`, `model`, `tool`) appear with default privacy toggles off. Verified on the live Card 2026-12-23.
 - [ ] Run `agentpresence doctor` and save a screenshot/transcript for the release notes.
 - [ ] Publish the npm package (`agentpresence`, D1) and create the GitHub release.

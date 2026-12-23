@@ -40,11 +40,14 @@ Live result on Linux (Ubuntu 26.04, Wayland, Vesktop Flatpak):
 - A separate normal Discord account (not owner, not on the `App Testers` list) saw the same live Card: `RPCode / OpenCode / Thinking / 0:08`.
 - No Discord application approval or publish step was needed for that non-tester view.
 
-> **Rename in progress (2026-12-23):** the Discord application is renamed to `Agent Presence`
-> and the new logo `assets/agentpresence.png` is uploaded under small asset key
-> `agentpresence`. The three Agent keys stay `claude-code`, `codex`, and `opencode`.
-> Live re-verification is pending: the Card should show `Agent Presence / OpenCode / Thinking`
-> with small image `agentpresence` and the new logo. Update this evidence after the live check.
+> **Re-verified under the new name (2026-12-23):** the Discord application is displayed as
+> `Agent Presence`, and the new logo `assets/agentpresence.png` is uploaded under small asset
+> key `agentpresence`. The three Agent keys stay `claude-code`, `codex`, and `opencode`.
+> A live OpenCode Session on Linux (`/run/user/1000/discord-ipc-0`) showed the owner-account
+> Card `Agent Presence / OpenCode / Thinking / 18:16` with large image `opencode`, small
+> image `agentpresence` (hover tooltip `agentpresence`), the new logo, and the timer counting.
+> The original 2026-12-22 non-tester check above remains the latest non-tester evidence; this
+> rename changes only the display name and small asset, not the app ID or IPC protocol.
 
 If Discord rejects a non-tester with error `4006`, keep the shipped default but document
 the per-user `clientId` / `AGENTPRESENCE_CLIENT_ID` override as the fallback (decision E1 note).
