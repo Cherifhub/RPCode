@@ -3,5 +3,6 @@ dist/
 *.tgz
 .superpowers/
 .opencode/
+graphify-out/
 *.agentpresence-bak.*
 coverage/
