@@ -5,7 +5,7 @@
 <h1 align="center">AgentPresence</h1>
 
 <p align="center">
-  <strong>Discord Rich Presence for coding Agents.</strong><br>
+  <strong>Discord Rich Presence for coding agents.</strong><br>
   Show what your coding Agent is doing — live — on your Discord profile.
 </p>
 

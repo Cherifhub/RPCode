@@ -1,7 +1,7 @@
 {
   "name": "agentpresence",
   "version": "0.1.0",
-  "description": "Discord Rich Presence for coding Agents",
+  "description": "Discord Rich Presence for coding agents",
   "type": "module",
   "license": "MIT",
   "author": "Cherif <mohamedcherifmedjber@gmail.com>",
