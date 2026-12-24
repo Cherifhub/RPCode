@@ -12,7 +12,7 @@ const EVENTS = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse',
 const TRUST_NOTE = 'Codex: run /hooks and trust Agent Presence'
 
 async function tempDir(t) {
-  const dir = await mkdtemp(join(tmpdir(), 'agentpresence-codex-test-'))
+  const dir = await mkdtemp(join(tmpdir(), 'agent-presence-codex-test-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   return dir
 }
@@ -28,7 +28,7 @@ function isRpcGroup(group) {
 }
 
 test('HOOK_COMMAND is the frozen Codex hook string', () => {
-  assert.equal(HOOK_COMMAND, 'agentpresence hook codex')
+  assert.equal(HOOK_COMMAND, 'agent-presence hook codex')
 })
 
 test('detect uses CODEX_HOME, ~/.codex, or a codex binary on PATH', async (t) => {
@@ -69,7 +69,7 @@ test('detect uses CODEX_HOME, ~/.codex, or a codex binary on PATH', async (t) =>
   assert.equal(byBinary.configPath, join(root2, '.codex', 'hooks.json'))
 })
 
-test('install creates hooks.json with agentpresence groups and the trust note', async (t) => {
+test('install creates hooks.json with agent-presence groups and the trust note', async (t) => {
   const root = await tempDir(t)
   const configPath = join(root, '.codex', 'hooks.json')
   const result = await codexAdapter.install({ configDir: root, dryRun: false })
@@ -106,7 +106,7 @@ test('install merges one group per event, preserves user entries, and backs up e
   assert.equal(result.notes.length, 1)
   assert.equal(result.notes[0], TRUST_NOTE)
   assert.ok(result.backupPath)
-  assert.ok(result.backupPath.startsWith(join(codexDir, 'hooks.json.agentpresence-bak.')))
+  assert.ok(result.backupPath.startsWith(join(codexDir, 'hooks.json.agent-presence-bak.')))
   assert.equal(await readFile(result.backupPath, 'utf8'), originalText)
 
   const merged = JSON.parse(await readFile(hooksPath, 'utf8'))
@@ -170,7 +170,7 @@ test('corrupt hooks.json aborts install and leaves the file byte-identical', asy
   }
 })
 
-test('uninstall removes only agentpresence entries and preserves user settings and hooks', async (t) => {
+test('uninstall removes only agent-presence entries and preserves user settings and hooks', async (t) => {
   const root = await tempDir(t)
   const codexDir = join(root, '.codex')
   await mkdir(codexDir)
@@ -223,7 +223,7 @@ test('install and uninstall honor CODEX_HOME', async (t) => {
   assert.deepEqual(JSON.parse(await readFile(hooksPath, 'utf8')), {})
 })
 
-test('uninstall strips agentpresence from a mixed group without dropping user hooks', async (t) => {
+test('uninstall strips agent-presence from a mixed group without dropping user hooks', async (t) => {
   const root = await tempDir(t)
   const codexDir = join(root, '.codex')
   await mkdir(codexDir)

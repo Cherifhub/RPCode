@@ -1,5 +1,5 @@
 import { rm } from 'node:fs/promises'
-import { configDir, agentpresenceSocketPath, runtimeDir } from '../lib/paths.js'
+import { configDir, agentPresenceSocketPath, runtimeDir } from '../lib/paths.js'
 import { ADAPTERS, adapterContext, stopDaemon } from './shared.js'
 import type { Ui } from './ui.js'
 
@@ -9,7 +9,7 @@ function parseArgs(args: string[]): { ok: true; purge: boolean; help: boolean } 
   for (const arg of args) {
     if (arg === '--purge') purge = true
     else if (arg === '--help' || arg === '-h') help = true
-    else return { ok: false, error: `agentpresence: unknown option "${arg}"` }
+    else return { ok: false, error: `agent-presence: unknown option "${arg}"` }
   }
   return { ok: true, purge, help }
 }
@@ -25,11 +25,11 @@ export async function runUninstall(
     return 1
   }
   if (parsed.help) {
-    ui.note('Usage: agentpresence uninstall [--purge]')
+    ui.note('Usage: agent-presence uninstall [--purge]')
     return 0
   }
 
-  ui.intro(parsed.purge ? 'agentpresence uninstall --purge' : 'agentpresence uninstall')
+  ui.intro(parsed.purge ? 'agent-presence uninstall --purge' : 'agent-presence uninstall')
 
   let failures = 0
   for (const adapter of ADAPTERS) {
@@ -43,7 +43,7 @@ export async function runUninstall(
     }
   }
 
-  const socketPath = agentpresenceSocketPath(env, process.platform)
+  const socketPath = agentPresenceSocketPath(env, process.platform)
   const stopped = await stopDaemon(socketPath)
   ui.success(stopped ? 'Daemon stopped' : 'Daemon not running')
 

@@ -3,9 +3,9 @@ import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const HELP = `agentpresence — Discord Rich Presence for coding agents
+const HELP = `agent-presence — Discord Rich Presence for coding agents
 
-Usage: agentpresence <command> [options]
+Usage: agent-presence <command> [options]
 
 Commands:
   install [--agents a,b] [--dry-run]  Detect Agents and install Agent Presence hooks
@@ -20,7 +20,7 @@ Commands:
 `
 
 function isHookDisabled(env: NodeJS.ProcessEnv, path: string): boolean {
-  if (env.AGENTPRESENCE_DISABLED === '1') return true
+  if (env.AGENT_PRESENCE_DISABLED === '1') return true
   try {
     const raw: unknown = JSON.parse(readFileSync(path, 'utf8'))
     return (
@@ -36,7 +36,7 @@ function isHookDisabled(env: NodeJS.ProcessEnv, path: string): boolean {
 
 async function runHookCommand(agentId: string): Promise<number> {
   try {
-    const [{ runHook }, { agentpresenceSocketPath, configPath }, { sendEvent, ensureDaemon }] =
+    const [{ runHook }, { agentPresenceSocketPath, configPath }, { sendEvent, ensureDaemon }] =
       await Promise.all([
         import('../hook/hook.js'),
         import('../lib/paths.js'),
@@ -46,11 +46,11 @@ async function runHookCommand(agentId: string): Promise<number> {
     if (isHookDisabled(process.env, configPath(process.env, process.platform))) {
       await runHook(agentId, process.stdin, async () => false)
     } else {
-      const socketPath = agentpresenceSocketPath(process.env, process.platform)
+      const socketPath = agentPresenceSocketPath(process.env, process.platform)
 
       const spawnDaemon = (): void => {
         try {
-          const binPath = fileURLToPath(new URL('./agentpresence.js', import.meta.url))
+          const binPath = fileURLToPath(new URL('./agent-presence.js', import.meta.url))
           const child = spawn(process.execPath, [binPath, 'daemon'], {
             detached: true,
             stdio: 'ignore',
@@ -76,7 +76,7 @@ async function runHookCommand(agentId: string): Promise<number> {
 }
 
 async function runDaemonCommand(): Promise<number> {
-  const [{ loadConfig }, { agentpresenceSocketPath }, { DiscordIpcClient }, { startDaemon }] =
+  const [{ loadConfig }, { agentPresenceSocketPath }, { DiscordIpcClient }, { startDaemon }] =
     await Promise.all([
       import('../cli/shared.js'),
       import('../lib/paths.js'),
@@ -87,7 +87,7 @@ async function runDaemonCommand(): Promise<number> {
   const config = await loadConfig(process.env)
   if (!config.enabled) return 0
 
-  const socketPath = agentpresenceSocketPath(process.env, process.platform)
+  const socketPath = agentPresenceSocketPath(process.env, process.platform)
   const discord = new DiscordIpcClient(config.clientId ?? '')
   const daemon = await startDaemon({ config, discord, socketPath })
 
@@ -133,7 +133,7 @@ async function main(): Promise<number> {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       try {
-        process.stderr.write(`agentpresence daemon: ${message}\n`)
+        process.stderr.write(`agent-presence daemon: ${message}\n`)
       } catch {}
       return 1
     }
@@ -172,7 +172,7 @@ async function main(): Promise<number> {
     return runSetEnabled(command === 'on', rest, process.env)
   }
 
-  console.log(`agentpresence: unknown command "${command}" (run agentpresence --help)`)
+  console.log(`agent-presence: unknown command "${command}" (run agent-presence --help)`)
   return 1
 }
 
@@ -182,6 +182,6 @@ main()
   })
   .catch((error) => {
     const message = error instanceof Error ? error.message : String(error)
-    console.error(`agentpresence: ${message}`)
+    console.error(`agent-presence: ${message}`)
     process.exitCode = 1
   })

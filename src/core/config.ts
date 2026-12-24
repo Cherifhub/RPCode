@@ -45,10 +45,10 @@ export function resolveConfig(
   const input = asRecord(raw)
 
   let enabled = bool(input.enabled, DEFAULT_CONFIG.enabled)
-  if (env.AGENTPRESENCE_DISABLED === '1') enabled = false
+  if (env.AGENT_PRESENCE_DISABLED === '1') enabled = false
 
   const clientId =
-    nonEmpty(env.AGENTPRESENCE_CLIENT_ID) ?? nonEmpty(input.clientId) ?? DEFAULT_CONFIG.clientId
+    nonEmpty(env.AGENT_PRESENCE_CLIENT_ID) ?? nonEmpty(input.clientId) ?? DEFAULT_CONFIG.clientId
   const discordIpcPath =
     nonEmpty(env.DISCORD_IPC_PATH) ??
     nonEmpty(input.discordIpcPath) ??

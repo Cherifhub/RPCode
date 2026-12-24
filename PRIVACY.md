@@ -15,11 +15,11 @@ Agent Presence is a local-only Discord Rich Presence tool for coding Agents. It 
 Agent Presence stores only local files needed to work:
 
 - The installed npm package files.
-- Local config at `$XDG_CONFIG_HOME/agentpresence/config.json` (default `~/.config/agentpresence/config.json`) on Linux/macOS, and `%APPDATA%\agentpresence\config.json` on Windows. This may include `enabled`, an optional `clientId` override, an optional `discordIpcPath` override, the `shareProject`, `shareModel`, and `shareTool` toggles, and `staleMinutes`.
-- A local socket or named pipe used by Hooks and the OpenCode plugin to reach the Daemon: `$XDG_RUNTIME_DIR/agentpresence.sock` or `~/.local/share/agentpresence/agentpresence.sock` on Linux/macOS, and `\\.\pipe\agentpresence` on Windows.
-- Hook entries added to your Agent configs (Claude Code `settings.json`, Codex `hooks.json`, and the OpenCode plugin folder), plus local `.agentpresence-bak.<timestamp>` backup files when Agent Presence changes an existing config.
+- Local config at `$XDG_CONFIG_HOME/agent-presence/config.json` (default `~/.config/agent-presence/config.json`) on Linux/macOS, and `%APPDATA%\agent-presence\config.json` on Windows. This may include `enabled`, an optional `clientId` override, an optional `discordIpcPath` override, the `shareProject`, `shareModel`, and `shareTool` toggles, and `staleMinutes`.
+- A local socket or named pipe used by Hooks and the OpenCode plugin to reach the Daemon: `$XDG_RUNTIME_DIR/agent-presence.sock` or `~/.local/share/agent-presence/agent-presence.sock` on Linux/macOS, and `\\.\pipe\agent-presence` on Windows.
+- Hook entries added to your Agent configs (Claude Code `settings.json`, Codex `hooks.json`, and the OpenCode plugin folder), plus local `.agent-presence-bak.<timestamp>` backup files when Agent Presence changes an existing config.
 
-These files stay on your machine until you remove them with `agentpresence uninstall --purge` or delete them yourself.
+These files stay on your machine until you remove them with `agent-presence uninstall --purge` or delete them yourself.
 
 ## What leaves your machine
 
@@ -31,10 +31,10 @@ These files stay on your machine until you remove them with `agentpresence unins
 
 ## Your controls
 
-- Disable Presence at any time with `agentpresence off` or `AGENTPRESENCE_DISABLED=1`.
-- Remove Hooks and the OpenCode plugin with `agentpresence uninstall`; add `--purge` to also remove Agent Presence config and runtime state.
-- Delete any remaining `.agentpresence-bak.<timestamp>` backup files yourself.
+- Disable Presence at any time with `agent-presence off` or `AGENT_PRESENCE_DISABLED=1`.
+- Remove Hooks and the OpenCode plugin with `agent-presence uninstall`; add `--purge` to also remove Agent Presence config and runtime state.
+- Delete any remaining `.agent-presence-bak.<timestamp>` backup files yourself.
 
 ## Changes and contact
 
-Updates to this policy are posted in the Agent Presence repository. Questions or issues can be raised at <https://github.com/Cherifhub/AgentPresence/issues>. Do not include secrets, tokens, or personal data in public issues.
+Updates to this policy are posted in the Agent Presence repository. Questions or issues can be raised at <https://github.com/Cherifhub/agent-presence/issues>. Do not include secrets, tokens, or personal data in public issues.

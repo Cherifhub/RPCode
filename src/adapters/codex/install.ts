@@ -8,7 +8,7 @@ import {
 } from '../../lib/json.js'
 import type { InstallContext, InstallResult } from '../types.js'
 
-export const HOOK_COMMAND = 'agentpresence hook codex'
+export const HOOK_COMMAND = 'agent-presence hook codex'
 export const TRUST_NOTE = 'Codex: run /hooks and trust Agent Presence'
 export const HOOKS_DESCRIPTION = 'Agent Presence hooks'
 

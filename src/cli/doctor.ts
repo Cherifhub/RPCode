@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import net from 'node:net'
 import { resolveConfig } from '../core/config.js'
 import { discordSocketCandidates } from '../discord/sockets.js'
-import { configPath, agentpresenceSocketPath } from '../lib/paths.js'
+import { configPath, agentPresenceSocketPath } from '../lib/paths.js'
 import { ADAPTERS, getVersion, isInstalled, probeDaemon, readConfigRaw } from './shared.js'
 
 function probePipe(socketPath: string, timeoutMs: number): Promise<boolean> {
@@ -65,11 +65,11 @@ export async function runDoctor(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<number> {
   if (args.includes('--help') || args.includes('-h')) {
-    console.log('Usage: agentpresence doctor')
+    console.log('Usage: agent-presence doctor')
     return 0
   }
 
-  console.log(`agentpresence ${getVersion()}`)
+  console.log(`agent-presence ${getVersion()}`)
   console.log(`Node: ${process.version}`)
   const cfgPath = configPath(env, process.platform)
   const cfg = await readConfigRaw(env)
@@ -78,7 +78,7 @@ export async function runDoctor(
   console.log(`Config: ${cfgPath}${cfgStatus}`)
   const config = resolveConfig(cfg.raw, env)
   console.log(
-    `Client ID: ${config.clientId !== null ? 'configured' : 'not set (set AGENTPRESENCE_CLIENT_ID or config clientId)'}`,
+    `Client ID: ${config.clientId !== null ? 'configured' : 'not set (set AGENT_PRESENCE_CLIENT_ID or config clientId)'}`,
   )
 
   for (const adapter of ADAPTERS) {
@@ -99,7 +99,7 @@ export async function runDoctor(
     }
   }
 
-  const socketPath = agentpresenceSocketPath(env, process.platform)
+  const socketPath = agentPresenceSocketPath(env, process.platform)
   const daemon = await probeDaemon(socketPath, 300)
   let daemonStatus = daemon ? 'running' : 'not running'
   if (!daemon && process.platform !== 'win32') {

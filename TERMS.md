@@ -6,7 +6,7 @@ Agent Presence is an independent open-source software project distributed under 
 
 ## Open-source license
 
-Agent Presence source code is available at <https://github.com/Cherifhub/AgentPresence> under the MIT License. The MIT License governs your rights to use, copy, modify, and distribute the software, including its warranty disclaimer and limitation of liability.
+Agent Presence source code is available at <https://github.com/Cherifhub/agent-presence> under the MIT License. The MIT License governs your rights to use, copy, modify, and distribute the software, including its warranty disclaimer and limitation of liability.
 
 ## Local tool and third-party services
 
@@ -26,4 +26,4 @@ These terms may be updated in the Agent Presence repository. Continued use after
 
 ## Contact
 
-Questions or issues can be raised at <https://github.com/Cherifhub/AgentPresence/issues>. Do not include secrets, tokens, or personal data in public issues.
+Questions or issues can be raised at <https://github.com/Cherifhub/agent-presence/issues>. Do not include secrets, tokens, or personal data in public issues.

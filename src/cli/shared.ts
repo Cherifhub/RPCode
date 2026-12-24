@@ -134,7 +134,7 @@ export async function isInstalled(
   _env: NodeJS.ProcessEnv = process.env,
 ): Promise<boolean> {
   if (adapter.id === 'opencode') {
-    const pluginDir = join(detection.configPath, 'plugins', 'agentpresence')
+    const pluginDir = join(detection.configPath, 'plugins', 'agent-presence')
     return existsSync(join(pluginDir, 'index.ts')) && existsSync(join(pluginDir, 'socket-client.mjs'))
   }
   if (adapter.id === 'claude-code') {
@@ -236,7 +236,7 @@ export async function stopDaemon(socketPath: string, waitMs = 1500): Promise<boo
 
 export function spawnDaemonProcess(env: NodeJS.ProcessEnv = process.env): void {
   try {
-    const binPath = fileURLToPath(new URL('../bin/agentpresence.js', import.meta.url))
+    const binPath = fileURLToPath(new URL('../bin/agent-presence.js', import.meta.url))
     const child = spawn(process.execPath, [binPath, 'daemon'], {
       detached: true,
       stdio: 'ignore',

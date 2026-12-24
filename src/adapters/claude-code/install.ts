@@ -8,7 +8,7 @@ import {
 } from '../../lib/json.js'
 import type { InstallContext, InstallResult } from '../types.js'
 
-export const HOOK_COMMAND = 'agentpresence hook claude-code'
+export const HOOK_COMMAND = 'agent-presence hook claude-code'
 
 export const CLAUDE_CODE_EVENTS = [
   'SessionStart',

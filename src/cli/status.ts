@@ -1,5 +1,5 @@
 import { resolveConfig } from '../core/config.js'
-import { configPath, agentpresenceSocketPath } from '../lib/paths.js'
+import { configPath, agentPresenceSocketPath } from '../lib/paths.js'
 import {
   ADAPTERS,
   isInstalled,
@@ -14,17 +14,17 @@ export async function runStatus(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<number> {
   if (args.includes('--help') || args.includes('-h')) {
-    console.log('Usage: agentpresence status')
+    console.log('Usage: agent-presence status')
     return 0
   }
   if (args.length > 0) {
-    console.log(`agentpresence: unknown option "${args[0]}"`)
+    console.log(`agent-presence: unknown option "${args[0]}"`)
     return 1
   }
 
   const cfg = await readConfigRaw(env)
   const config = resolveConfig(cfg.raw, env)
-  const socketPath = agentpresenceSocketPath(env, process.platform)
+  const socketPath = agentPresenceSocketPath(env, process.platform)
   const daemon = await probeDaemon(socketPath, 300)
   console.log(`Daemon: ${daemon ? 'running' : 'not running'} (${socketPath})`)
   const invalidNote = cfg.error !== null ? `, invalid config: ${cfg.error}; using defaults` : ''
@@ -49,11 +49,11 @@ export async function runSetEnabled(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<number> {
   if (args.includes('--help') || args.includes('-h')) {
-    console.log(`Usage: agentpresence ${enabled ? 'on' : 'off'}`)
+    console.log(`Usage: agent-presence ${enabled ? 'on' : 'off'}`)
     return 0
   }
   if (args.length > 0) {
-    console.log(`agentpresence: unknown option "${args[0]}"`)
+    console.log(`agent-presence: unknown option "${args[0]}"`)
     return 1
   }
 
@@ -63,7 +63,7 @@ export async function runSetEnabled(
     return 0
   }
 
-  const socketPath = agentpresenceSocketPath(env, process.platform)
+  const socketPath = agentPresenceSocketPath(env, process.platform)
   const stopped = await stopDaemon(socketPath)
   console.log(`Agent Presence disabled (${path})${stopped ? '; Daemon stopped and Presence cleared' : ''}`)
   return 0

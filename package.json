@@ -1,17 +1,17 @@
 {
-  "name": "agentpresence",
+  "name": "agent-presence",
   "version": "0.1.0",
   "description": "Discord Rich Presence for coding agents",
   "type": "module",
   "license": "MIT",
   "author": "Cherif",
-  "homepage": "https://github.com/Cherifhub/AgentPresence#readme",
+  "homepage": "https://github.com/Cherifhub/agent-presence#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Cherifhub/AgentPresence.git"
+    "url": "git+https://github.com/Cherifhub/agent-presence.git"
   },
   "bugs": {
-    "url": "https://github.com/Cherifhub/AgentPresence/issues"
+    "url": "https://github.com/Cherifhub/agent-presence/issues"
   },
   "keywords": [
     "discord",
@@ -26,7 +26,7 @@
     "node": ">=20.12.0"
   },
   "bin": {
-    "agentpresence": "dist/bin/agentpresence.js"
+    "agent-presence": "dist/bin/agent-presence.js"
   },
   "files": [
     "dist",

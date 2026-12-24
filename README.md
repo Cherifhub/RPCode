@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/agentpresence.png" width="128" height="128" alt="Agent Presence logo">
+  <img src="assets/agent-presence.png" width="128" height="128" alt="Agent Presence logo">
 </p>
 
 <h1 align="center">Agent Presence</h1>
@@ -10,22 +10,22 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/agentpresence"><img src="https://img.shields.io/npm/v/agentpresence" alt="npm version"></a>
-  <a href="https://github.com/Cherifhub/AgentPresence/actions/workflows/ci.yml"><img src="https://github.com/Cherifhub/AgentPresence/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/npm/l/agentpresence" alt="MIT license"></a>
+  <a href="https://www.npmjs.com/package/agent-presence"><img src="https://img.shields.io/npm/v/agent-presence" alt="npm version"></a>
+  <a href="https://github.com/Cherifhub/agent-presence/actions/workflows/ci.yml"><img src="https://github.com/Cherifhub/agent-presence/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/agent-presence" alt="MIT license"></a>
 </p>
 
 ```bash
-npx agentpresence install
+npx agent-presence install
 ```
 
 One command detects every supported Agent on your machine and sets Agent Presence up for all of them. No questions, no account, no telemetry.
 
 ```text
-agentpresence install
+agent-presence install
 Installing Claude Code: /home/you/.claude/settings.json
 Installing Codex: /home/you/.codex/hooks.json
-Installing OpenCode: /home/you/.config/opencode/plugins/agentpresence
+Installing OpenCode: /home/you/.config/opencode/plugins/agent-presence
 Daemon running
 Next steps:
 Codex: run /hooks and trust Agent Presence
@@ -82,38 +82,38 @@ Snap and Flatpak packages of Discord run on Linux only. Windows uses Discord nam
 ## Install
 
 ```bash
-npx agentpresence install
+npx agent-presence install
 ```
 
 `install` detects every supported Agent, merges the Agent Presence Hook or plugin into each detected Agent, writes default config if missing, and starts the Daemon.
 
 ### Per-Agent next steps
 
-- **Claude Code** — Agent Presence merges command Hooks into `~/.claude/settings.json`, preserves your existing entries, and writes a `.agentpresence-bak.<timestamp>` backup first. Approve the workspace trust prompt on first launch so Hooks can run.
+- **Claude Code** — Agent Presence merges command Hooks into `~/.claude/settings.json`, preserves your existing entries, and writes a `.agent-presence-bak.<timestamp>` backup first. Approve the workspace trust prompt on first launch so Hooks can run.
 - **Codex** — Agent Presence merges command Hooks into `~/.codex/hooks.json` (or `$CODEX_HOME/hooks.json`). Run `/hooks` and trust Agent Presence. The Hook command string is frozen, so trust survives Agent Presence upgrades.
-- **OpenCode V2** — Agent Presence copies its plugin to `$XDG_CONFIG_HOME/opencode/plugins/agentpresence/` (default `~/.config/opencode/plugins/agentpresence/`). OpenCode loads it automatically on the next start. OpenCode V1 is not supported.
+- **OpenCode V2** — Agent Presence copies its plugin to `$XDG_CONFIG_HOME/opencode/plugins/agent-presence/` (default `~/.config/opencode/plugins/agent-presence/`). OpenCode loads it automatically on the next start. OpenCode V1 is not supported.
 
 The Daemon starts in the background on demand, from `install` or the first Hook/plugin Event. If Discord is not running yet, the Daemon stays silent and rescans for Discord every 30 seconds; Presence appears as soon as Discord starts.
 
-Install needs the `agentpresence` command on your `PATH` so Hooks can call it later. If it is not there, `install` runs `npm install -g agentpresence` for you. If that fails, it stops with instructions instead of writing broken Hooks. Set `AGENTPRESENCE_NO_GLOBAL_INSTALL=1` to skip this step (useful for development and tests).
+Install needs the `agent-presence` command on your `PATH` so Hooks can call it later. If it is not there, `install` runs `npm install -g agent-presence` for you. If that fails, it stops with instructions instead of writing broken Hooks. Set `AGENT_PRESENCE_NO_GLOBAL_INSTALL=1` to skip this step (useful for development and tests).
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npx agentpresence install` | Ensure the `agentpresence` binary, detect all Agents, install Agent Presence for each detected Agent, write default config if missing, start the Daemon |
-| `npx agentpresence install --dry-run` | Show what would be detected and installed without changing files or starting the Daemon |
-| `npx agentpresence install --agents claude-code,codex` | Limit installation to specific Agent ids |
-| `npx agentpresence uninstall` | Remove only Agent Presence entries and the plugin folder; stop the Daemon. Existing user Hooks and plugins are preserved |
-| `npx agentpresence uninstall --purge` | Also delete Agent Presence config and runtime state |
-| `npx agentpresence status` | Show Daemon state, config path, and per-Agent detected/installed state |
-| `npx agentpresence doctor` | Diagnose Agents, installation state, Daemon socket, and Discord IPC discovery |
-| `npx agentpresence off` / `npx agentpresence on` | Disable Agent Presence (stops the Daemon and clears Presence) or re-enable it |
-| `npx agentpresence --version` / `--help` | Version and usage |
+| `npx agent-presence install` | Ensure the `agent-presence` binary, detect all Agents, install Agent Presence for each detected Agent, write default config if missing, start the Daemon |
+| `npx agent-presence install --dry-run` | Show what would be detected and installed without changing files or starting the Daemon |
+| `npx agent-presence install --agents claude-code,codex` | Limit installation to specific Agent ids |
+| `npx agent-presence uninstall` | Remove only Agent Presence entries and the plugin folder; stop the Daemon. Existing user Hooks and plugins are preserved |
+| `npx agent-presence uninstall --purge` | Also delete Agent Presence config and runtime state |
+| `npx agent-presence status` | Show Daemon state, config path, and per-Agent detected/installed state |
+| `npx agent-presence doctor` | Diagnose Agents, installation state, Daemon socket, and Discord IPC discovery |
+| `npx agent-presence off` / `npx agent-presence on` | Disable Agent Presence (stops the Daemon and clears Presence) or re-enable it |
+| `npx agent-presence --version` / `--help` | Version and usage |
 
 ## Configuration
 
-Config lives at `$XDG_CONFIG_HOME/agentpresence/config.json` (default `~/.config/agentpresence/config.json`) on Linux and macOS, and `%APPDATA%\agentpresence\config.json` on Windows.
+Config lives at `$XDG_CONFIG_HOME/agent-presence/config.json` (default `~/.config/agent-presence/config.json`) on Linux and macOS, and `%APPDATA%\agent-presence\config.json` on Windows.
 
 ```json
 {
@@ -133,32 +133,32 @@ Environment overrides:
 
 | Variable | Effect |
 |---|---|
-| `AGENTPRESENCE_CLIENT_ID` | Overrides `clientId` (use your own Discord application ID) |
+| `AGENT_PRESENCE_CLIENT_ID` | Overrides `clientId` (use your own Discord application ID) |
 | `DISCORD_IPC_PATH` | Overrides Discord IPC socket discovery |
-| `AGENTPRESENCE_DISABLED=1` | Disables Agent Presence without editing config |
-| `AGENTPRESENCE_NO_GLOBAL_INSTALL=1` | Skips the automatic global npm install step in `install` |
+| `AGENT_PRESENCE_DISABLED=1` | Disables Agent Presence without editing config |
+| `AGENT_PRESENCE_NO_GLOBAL_INSTALL=1` | Skips the automatic global npm install step in `install` |
 
-The Daemon reads config when it starts. After editing config, restart it with `agentpresence off` and then `agentpresence on`, or let the next Agent Event start it.
+The Daemon reads config when it starts. After editing config, restart it with `agent-presence off` and then `agent-presence on`, or let the next Agent Event start it.
 
 ## Troubleshooting
 
 Start with:
 
 ```bash
-npx agentpresence doctor
+npx agent-presence doctor
 ```
 
 Example output:
 
 ```text
-agentpresence 0.1.0
+agent-presence 0.1.0
 Node: v22.12.0
-Config: /home/you/.config/agentpresence/config.json
+Config: /home/you/.config/agent-presence/config.json
 Client ID: configured
 Claude Code: detected — installed (config directory /home/you/.claude)
 Codex: detected — installed (config directory /home/you/.codex)
 OpenCode: detected — installed (config directory /home/you/.config/opencode, binary /home/you/.opencode/bin/opencode)
-Daemon: running (/run/user/1000/agentpresence.sock)
+Daemon: running (/run/user/1000/agent-presence.sock)
 Discord: found at /run/user/1000/discord-ipc-0
 ```
 
@@ -168,7 +168,7 @@ Common findings:
 - **Codex Hooks do not fire** — run `/hooks` in Codex and trust Agent Presence.
 - **Claude Code Hooks do not fire** — approve the workspace trust prompt on first launch and check that `~/.claude/settings.json` still contains the Agent Presence Hook entries.
 - **OpenCode is not detected** — Agent Presence supports OpenCode **V2 only**. Check that `opencode` is on `PATH` or `$XDG_CONFIG_HOME/opencode/` exists, then restart OpenCode after install.
-- **Daemon not running** — check `agentpresence status`. `agentpresence off` disables Agent Presence; `agentpresence on` or the next Agent Event brings it back. A corrupt Agent config aborts only that Agent and leaves the file untouched while other Agents still install.
+- **Daemon not running** — check `agent-presence status`. `agent-presence off` disables Agent Presence; `agent-presence on` or the next Agent Event brings it back. A corrupt Agent config aborts only that Agent and leaves the file untouched while other Agents still install.
 - **Presence disappeared** — after 10 quiet minutes without Events the Card clears by design. Override this with `staleMinutes` in config.
 
 ## How it works

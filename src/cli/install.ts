@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import type { AgentAdapter, Detection } from '../adapters/types.js'
 import { findBinary } from '../lib/binary.js'
-import { agentpresenceSocketPath } from '../lib/paths.js'
+import { agentPresenceSocketPath } from '../lib/paths.js'
 import { ensureDaemon } from '../lib/socket-client.js'
 import {
   ADAPTERS,
@@ -36,27 +36,27 @@ function parseArgs(args: string[]): { ok: true; value: InstallArgs } | { ok: fal
         raw = arg.slice('--agents='.length)
       }
       if (raw === undefined || raw.trim().length === 0) {
-        return { ok: false, error: 'agentpresence: --agents needs a comma-separated list' }
+        return { ok: false, error: 'agent-presence: --agents needs a comma-separated list' }
       }
       const agents = raw
         .split(',')
         .map((part) => part.trim())
         .filter((part) => part.length > 0)
       if (agents.length === 0) {
-        return { ok: false, error: 'agentpresence: --agents needs at least one Agent id' }
+        return { ok: false, error: 'agent-presence: --agents needs at least one Agent id' }
       }
       const validIds = new Set(ADAPTERS.map((adapter) => adapter.id))
       for (const agent of agents) {
         if (!validIds.has(agent)) {
           return {
             ok: false,
-            error: `agentpresence: unknown Agent "${agent}". Valid Agents: ${ADAPTERS.map((a) => a.id).join(', ')}`,
+            error: `agent-presence: unknown Agent "${agent}". Valid Agents: ${ADAPTERS.map((a) => a.id).join(', ')}`,
           }
         }
       }
       value.agents = [...new Set(agents)]
     } else {
-      return { ok: false, error: `agentpresence: unknown option "${arg}"` }
+      return { ok: false, error: `agent-presence: unknown option "${arg}"` }
     }
   }
   return { ok: true, value }
@@ -70,32 +70,32 @@ function isTransientBinPath(path: string): boolean {
 export function shouldInstallGlobal(ownPath: string, foundOnPath: string | null): boolean {
   const owned = ownPath.replace(/\\/g, '/')
   if (foundOnPath !== null && !isTransientBinPath(foundOnPath)) return false
-  if (!isTransientBinPath(owned) && owned.includes('/node_modules/agentpresence/')) return false
+  if (!isTransientBinPath(owned) && owned.includes('/node_modules/agent-presence/')) return false
   return true
 }
 
 function ensureGlobalBinary(ui: Ui, env: NodeJS.ProcessEnv): boolean {
   if (
-    env.AGENTPRESENCE_NO_GLOBAL_INSTALL === '1' ||
-    env.AGENTPRESENCE_TEST_NO_GLOBAL === '1' ||
-    env.AGENTPRESENCE_NO_GLOBAL_INSTALL === 'true'
+    env.AGENT_PRESENCE_NO_GLOBAL_INSTALL === '1' ||
+    env.AGENT_PRESENCE_TEST_NO_GLOBAL === '1' ||
+    env.AGENT_PRESENCE_NO_GLOBAL_INSTALL === 'true'
   ) {
     return true
   }
 
-  const foundOnPath = findBinary('agentpresence', env, process.platform)
+  const foundOnPath = findBinary('agent-presence', env, process.platform)
   const ownPath = fileURLToPath(import.meta.url)
   if (!shouldInstallGlobal(ownPath, foundOnPath)) return true
 
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-  const result = spawnSync(npm, ['install', '-g', 'agentpresence'], {
+  const result = spawnSync(npm, ['install', '-g', 'agent-presence'], {
     stdio: 'inherit',
     env,
     windowsHide: true,
     shell: process.platform === 'win32',
   })
   if (result.error !== undefined || result.status !== 0) {
-    ui.note('Could not install agentpresence globally. Run: npm install -g agentpresence')
+    ui.note('Could not install agent-presence globally. Run: npm install -g agent-presence')
     return false
   }
   return true
@@ -113,14 +113,14 @@ export async function runInstall(
   }
   if (parsed.value.help) {
     ui.note(
-      'Usage: agentpresence install [--agents claude-code,codex,opencode] [--dry-run]\n' +
+      'Usage: agent-presence install [--agents claude-code,codex,opencode] [--dry-run]\n' +
         'Detects supported Agents and installs Agent Presence hooks for all of them.',
     )
     return 0
   }
 
   const { agents, dryRun } = parsed.value
-  ui.intro(dryRun ? 'agentpresence install --dry-run' : 'agentpresence install')
+  ui.intro(dryRun ? 'agent-presence install --dry-run' : 'agent-presence install')
 
   if (!dryRun && !ensureGlobalBinary(ui, env)) {
     ui.outro('Install aborted')
@@ -188,12 +188,12 @@ export async function runInstall(
     if (!config.enabled) {
       ui.note('Agent Presence is disabled in config; Daemon not started.')
     } else {
-      const socketPath = agentpresenceSocketPath(env, process.platform)
+      const socketPath = agentPresenceSocketPath(env, process.platform)
       const started = await ensureDaemon(socketPath, () => spawnDaemonProcess(env))
       if (started) {
         ui.success('Daemon running')
       } else {
-        ui.note(`Daemon did not start; inspect the socket path ${socketPath} with agentpresence doctor.`)
+        ui.note(`Daemon did not start; inspect the socket path ${socketPath} with agent-presence doctor.`)
       }
     }
   }

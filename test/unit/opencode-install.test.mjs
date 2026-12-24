@@ -13,7 +13,7 @@ import { detectOpencode } from '../../dist/adapters/opencode/detect.js'
 const sourcePluginDir = fileURLToPath(new URL('../../src/adapters/opencode/plugin/', import.meta.url))
 
 async function tempDir(t) {
-  const dir = await mkdtemp(join(tmpdir(), 'agentpresence-opencode-test-'))
+  const dir = await mkdtemp(join(tmpdir(), 'agent-presence-opencode-test-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   return dir
 }
@@ -56,9 +56,9 @@ test('detect uses XDG_CONFIG_HOME, ~/.config, or an opencode binary on PATH', as
   assert.equal(byBinary.configPath, join(root2, '.config', 'opencode'))
 })
 
-test('install copies both plugin files byte-identically into <configDir>/opencode/plugins/agentpresence', async (t) => {
+test('install copies both plugin files byte-identically into <configDir>/opencode/plugins/agent-presence', async (t) => {
   const root = await tempDir(t)
-  const target = join(root, 'opencode', 'plugins', 'agentpresence')
+  const target = join(root, 'opencode', 'plugins', 'agent-presence')
   const sibling = join(root, 'opencode', 'plugins', 'other')
   await mkdir(sibling, { recursive: true })
   await writeFile(join(sibling, 'index.ts'), '// user plugin\n')
@@ -79,7 +79,7 @@ test('install copies both plugin files byte-identically into <configDir>/opencod
 
 test('second install is a byte-identical no-op that leaves mtimes untouched', async (t) => {
   const root = await tempDir(t)
-  const target = join(root, 'opencode', 'plugins', 'agentpresence')
+  const target = join(root, 'opencode', 'plugins', 'agent-presence')
   await opencodeAdapter.install({ configDir: root, dryRun: false })
   const before = {}
   for (const file of ['index.ts', 'socket-client.mjs']) {
@@ -105,15 +105,15 @@ test('second install is a byte-identical no-op that leaves mtimes untouched', as
 test('dryRun writes nothing and creates no directories', async (t) => {
   const root = await tempDir(t)
   const result = await opencodeAdapter.install({ configDir: root, dryRun: true })
-  assert.equal(result.configPath, join(root, 'opencode', 'plugins', 'agentpresence'))
+  assert.equal(result.configPath, join(root, 'opencode', 'plugins', 'agent-presence'))
   assert.equal(result.backupPath, null)
   assert.equal(result.notes.length, 0)
   assert.equal(existsSync(join(root, 'opencode')), false)
 })
 
-test('uninstall removes only the agentpresence plugin dir; dryRun keeps it', async (t) => {
+test('uninstall removes only the agent-presence plugin dir; dryRun keeps it', async (t) => {
   const root = await tempDir(t)
-  const target = join(root, 'opencode', 'plugins', 'agentpresence')
+  const target = join(root, 'opencode', 'plugins', 'agent-presence')
   const sibling = join(root, 'opencode', 'plugins', 'other')
   await mkdir(sibling, { recursive: true })
   await writeFile(join(sibling, 'index.ts'), '// user plugin\n')
@@ -137,18 +137,18 @@ test('uninstall removes only the agentpresence plugin dir; dryRun keeps it', asy
 
 test('installed socket-client mirrors the Daemon socket path and sends one JSON line', async (t) => {
   const root = await tempDir(t)
-  const target = join(root, 'opencode', 'plugins', 'agentpresence')
+  const target = join(root, 'opencode', 'plugins', 'agent-presence')
   await opencodeAdapter.install({ configDir: root, dryRun: false })
   const clientUrl = pathToFileURL(join(target, 'socket-client.mjs')).href
-  const { sendEvent, agentpresenceSocketPath } = await import(clientUrl)
+  const { sendEvent, agentPresenceSocketPath } = await import(clientUrl)
 
-  assert.equal(agentpresenceSocketPath({ XDG_RUNTIME_DIR: '/run/user/1000' }, 'linux'), '/run/user/1000/agentpresence.sock')
-  assert.equal(agentpresenceSocketPath({ HOME: '/home/alice' }, 'linux'), '/home/alice/.local/share/agentpresence/agentpresence.sock')
-  assert.equal(agentpresenceSocketPath({}, 'win32'), '\\\\.\\pipe\\agentpresence')
+  assert.equal(agentPresenceSocketPath({ XDG_RUNTIME_DIR: '/run/user/1000' }, 'linux'), '/run/user/1000/agent-presence.sock')
+  assert.equal(agentPresenceSocketPath({ HOME: '/home/alice' }, 'linux'), '/home/alice/.local/share/agent-presence/agent-presence.sock')
+  assert.equal(agentPresenceSocketPath({}, 'win32'), '\\\\.\\pipe\\agent-presence')
 
   const socketPath =
     process.platform === 'win32'
-      ? `\\\\.\\pipe\\agentpresence-opencode-${process.pid}-${randomUUID()}`
+      ? `\\\\.\\pipe\\agent-presence-opencode-${process.pid}-${randomUUID()}`
       : join(root, 'daemon.sock')
   const lines = []
   const server = net.createServer((socket) => {
@@ -190,43 +190,43 @@ test('installed socket-client mirrors the Daemon socket path and sends one JSON 
   assert.equal(await sendEvent(event, { socketPath: `${socketPath}-missing`, spawn: false }), false)
 })
 
-test('installed socket-client honors disabled config, XDG_CONFIG_HOME, and AGENTPRESENCE_DISABLED', async (t) => {
+test('installed socket-client honors disabled config, XDG_CONFIG_HOME, and AGENT_PRESENCE_DISABLED', async (t) => {
   const root = await tempDir(t)
-  const target = join(root, 'opencode', 'plugins', 'agentpresence')
+  const target = join(root, 'opencode', 'plugins', 'agent-presence')
   await opencodeAdapter.install({ configDir: root, dryRun: false })
   const clientUrl = pathToFileURL(join(target, 'socket-client.mjs')).href
-  const { isDisabled, agentpresenceConfigPath } = await import(clientUrl)
+  const { isDisabled, agentPresenceConfigPath } = await import(clientUrl)
 
   const home = join(root, 'home')
   await mkdir(home)
   assert.equal(
-    agentpresenceConfigPath({ HOME: '/home/alice' }, 'linux'),
-    '/home/alice/.config/agentpresence/config.json',
+    agentPresenceConfigPath({ HOME: '/home/alice' }, 'linux'),
+    '/home/alice/.config/agent-presence/config.json',
   )
   assert.equal(
-    agentpresenceConfigPath({ XDG_CONFIG_HOME: '/xdg' }, 'linux'),
-    '/xdg/agentpresence/config.json',
+    agentPresenceConfigPath({ XDG_CONFIG_HOME: '/xdg' }, 'linux'),
+    '/xdg/agent-presence/config.json',
   )
   assert.equal(
-    agentpresenceConfigPath({ APPDATA: 'C:\\Users\\alice\\AppData\\Roaming' }, 'win32'),
-    'C:\\Users\\alice\\AppData\\Roaming\\agentpresence\\config.json',
+    agentPresenceConfigPath({ APPDATA: 'C:\\Users\\alice\\AppData\\Roaming' }, 'win32'),
+    'C:\\Users\\alice\\AppData\\Roaming\\agent-presence\\config.json',
   )
 
   const env = { HOME: home }
   assert.equal(isDisabled({ env, platform: 'linux' }), false)
-  const cfgDir = join(home, '.config', 'agentpresence')
+  const cfgDir = join(home, '.config', 'agent-presence')
   await mkdir(cfgDir, { recursive: true })
   const cfgPath = join(cfgDir, 'config.json')
   await writeFile(cfgPath, JSON.stringify({ enabled: false }))
   assert.equal(isDisabled({ env, platform: 'linux' }), true)
-  assert.equal(isDisabled({ env: { ...env, AGENTPRESENCE_DISABLED: '1' }, platform: 'linux' }), true)
+  assert.equal(isDisabled({ env: { ...env, AGENT_PRESENCE_DISABLED: '1' }, platform: 'linux' }), true)
 
   await writeFile(cfgPath, JSON.stringify({ enabled: true }))
   assert.equal(isDisabled({ env, platform: 'linux' }), false)
 
   const xdg = join(root, 'xdg')
-  await mkdir(join(xdg, 'agentpresence'), { recursive: true })
-  await writeFile(join(xdg, 'agentpresence', 'config.json'), JSON.stringify({ enabled: false }))
+  await mkdir(join(xdg, 'agent-presence'), { recursive: true })
+  await writeFile(join(xdg, 'agent-presence', 'config.json'), JSON.stringify({ enabled: false }))
   assert.equal(isDisabled({ env: { ...env, XDG_CONFIG_HOME: xdg }, platform: 'linux' }), true)
 
   await writeFile(cfgPath, '{ invalid')

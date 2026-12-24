@@ -18,14 +18,14 @@ Merge one matcher group per event into `hooks`, preserving every existing user e
 {
   "hooks": {
     "SessionStart": [
-      { "matcher": "", "hooks": [{ "type": "command", "command": "agentpresence hook claude-code" }] }
+      { "matcher": "", "hooks": [{ "type": "command", "command": "agent-presence hook claude-code" }] }
     ]
   }
 }
 ```
 
 Events installed: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`,
-`SessionEnd`. The command string is the frozen constant `agentpresence hook claude-code`.
+`SessionEnd`. The command string is the frozen constant `agent-presence hook claude-code`.
 
 ## Input fields
 
@@ -61,7 +61,7 @@ Event-specific fields used by Agent Presence:
 
 ## Fixtures
 
-`test/fixtures/claude-code/<agentpresence-event-type>.json` holds one synthetic Hook payload
+`test/fixtures/claude-code/<agent-presence-event-type>.json` holds one synthetic Hook payload
 per Agent Presence Event type, using the documented field names above. File basename = expected
 translated `type`. Live-captured payloads can replace them without changing field names.
 

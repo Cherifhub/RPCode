@@ -4,5 +4,5 @@ dist/
 .superpowers/
 .opencode/
 graphify-out/
-*.agentpresence-bak.*
+*.agent-presence-bak.*
 coverage/

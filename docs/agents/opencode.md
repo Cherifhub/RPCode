@@ -18,7 +18,7 @@ V2 plugins export a default object created by `Plugin.define`:
 import { Plugin } from "@opencode/plugin"
 
 export default Plugin.define({
-  id: "agentpresence",
+  id: "agent-presence",
   setup(ctx) {
     const controller = new AbortController()
     void (async () => {
@@ -36,7 +36,7 @@ Local plugin folders are auto-discovered under the OpenCode config directory:
 `~/.config/opencode/plugins/<name>/` (or `$XDG_CONFIG_HOME/opencode/plugins/<name>/`).
 
 Agent Presence installs `index.ts` and `socket-client.mjs` into
-`<configDir>/opencode/plugins/agentpresence/`. The plugin is self-contained because OpenCode
+`<configDir>/opencode/plugins/agent-presence/`. The plugin is self-contained because OpenCode
 loads it directly.
 
 ## Event mapping
@@ -69,7 +69,7 @@ Derived fields:
 
 ## Fixtures
 
-`test/fixtures/opencode/<agentpresence-event-type>.json` holds one synthetic V2 event envelope per
+`test/fixtures/opencode/<agent-presence-event-type>.json` holds one synthetic V2 event envelope per
 Agent Presence Event type. File basename = expected translated `type`. `tool.finished.json` uses
 `session.tool.success`; `session.tool.failed` has the same mapping. The
 `prompt.submitted.json` fixture uses `session.step.started`; `session.execution.interrupted`
@@ -78,9 +78,9 @@ and `session.idle` both map to `turn.finished`.
 ## Plugin socket note
 
 `plugin/socket-client.mjs` is a standalone plain-ESM mirror of the Daemon socket client
-(connect, send one JSON line, 1 s timeout, spawn `agentpresence daemon` on a missed connect).
+(connect, send one JSON line, 1 s timeout, spawn `agent-presence daemon` on a missed connect).
 It also mirrors the config path (`XDG_CONFIG_HOME`/`HOME`/`APPDATA`) and disabled gate:
 the plugin skips sending and therefore never spawns the Daemon when config has
-`enabled: false` or `AGENTPRESENCE_DISABLED=1`. OpenCode loads the plugin without the Agent Presence
+`enabled: false` or `AGENT_PRESENCE_DISABLED=1`. OpenCode loads the plugin without the Agent Presence
 package on its module path, so the mirror must stay in sync with `src/lib/socket-client.ts`
 and `src/lib/paths.ts` if the socket protocol or config path changes.

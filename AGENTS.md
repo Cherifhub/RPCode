@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Agent Presence is a Discord Rich Presence tool for coding Agents. One Daemon owns one Discord IPC connection and shows the best live Session as a Card. Display name: **Agent Presence**. Slug, package name, command, and asset keys: **agentpresence**. Repository URLs keep `Cherifhub/AgentPresence`.
+Agent Presence is a Discord Rich Presence tool for coding Agents. One Daemon owns one Discord IPC connection and shows the best live Session as a Card. Display name: **Agent Presence**. Slug, package name, and command: **agent-presence**. Discord asset keys stay **agentpresence**. Repository URLs use `Cherifhub/agent-presence`.
 
 Read [GLOSSARY.md](GLOSSARY.md) before naming anything. The project words (Agent, Session, Presence, Card, Hook, Event, Adapter, Daemon, Card builder) have no synonyms.
 
@@ -53,7 +53,7 @@ Run `npm test` before every commit. It must pass on Linux, macOS, and Windows; C
 - Add or update a test for every behavior change. Prefer a fixture named after the Event it produces.
 - Update the matching doc when a protocol, path, or user-visible behavior changes.
 - Do not commit `.opencode/`, `.superpowers/`, `dist/`, `node_modules/`, or backup files.
-- Do not leave `agentpresence daemon` processes running after tests.
+- Do not leave `agent-presence daemon` processes running after tests.
 
 ## Release gates
 

@@ -9,10 +9,10 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { randomUUID } from 'node:crypto'
 import { DEFAULT_CONFIG } from '../../dist/core/config.js'
-import { configPath, agentpresenceSocketPath } from '../../dist/lib/paths.js'
+import { configPath, agentPresenceSocketPath } from '../../dist/lib/paths.js'
 
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url))
-const binPath = join(repoRoot, 'dist', 'bin', 'agentpresence.js')
+const binPath = join(repoRoot, 'dist', 'bin', 'agent-presence.js')
 const claudeFixture = await readFile(join(repoRoot, 'test/fixtures/claude-code/prompt.submitted.json'), 'utf8')
 
 function delay(ms) {
@@ -29,11 +29,11 @@ async function waitFor(predicate, timeoutMs = 3000) {
 }
 
 async function tempRoot() {
-  return mkdtemp(join(tmpdir(), 'agentpresence-cli-'))
+  return mkdtemp(join(tmpdir(), 'agent-presence-cli-'))
 }
 
 function cleanup(t, root, env) {
-  const socketPath = agentpresenceSocketPath(env, process.platform)
+  const socketPath = agentPresenceSocketPath(env, process.platform)
   t.after(async () => {
     await stopDaemonBestEffort(socketPath)
     await rm(root, { recursive: true, force: true })
@@ -55,14 +55,14 @@ async function makeEnv(root) {
     TMPDIR: emptyTmp,
     TMP: emptyTmp,
     TEMP: emptyTmp,
-    AGENTPRESENCE_NO_GLOBAL_INSTALL: '1',
-    AGENTPRESENCE_TEST_NO_GLOBAL: '1',
+    AGENT_PRESENCE_NO_GLOBAL_INSTALL: '1',
+    AGENT_PRESENCE_TEST_NO_GLOBAL: '1',
   }
   for (const key of [
     'XDG_CONFIG_HOME',
     'CODEX_HOME',
-    'AGENTPRESENCE_CLIENT_ID',
-    'AGENTPRESENCE_DISABLED',
+    'AGENT_PRESENCE_CLIENT_ID',
+    'AGENT_PRESENCE_DISABLED',
     'DISCORD_IPC_PATH',
   ]) {
     delete env[key]
@@ -139,7 +139,7 @@ async function stopDaemonBestEffort(socketPath) {
 
 async function listBackups(dir) {
   try {
-    return (await readdir(dir)).filter((name) => name.includes('.agentpresence-bak.')).sort()
+    return (await readdir(dir)).filter((name) => name.includes('.agent-presence-bak.')).sort()
   } catch {
     return []
   }
@@ -148,7 +148,7 @@ async function listBackups(dir) {
 test('install detects all 3 agents, second run is a no-op, uninstall preserves user hooks', async (t) => {
   const root = await tempRoot()
   const { home, env } = await makeEnv(root)
-  const socketPath = agentpresenceSocketPath(env, process.platform)
+  const socketPath = agentPresenceSocketPath(env, process.platform)
   cleanup(t, root, env)
 
   await mkdir(join(home, '.claude'), { recursive: true })
@@ -179,7 +179,7 @@ test('install detects all 3 agents, second run is a no-op, uninstall preserves u
   assert.deepEqual(claude.hooks.SessionStart[0], originalClaude.hooks.SessionStart[0])
   for (const event of ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop', 'SessionEnd']) {
     const ours = claude.hooks[event].filter(
-      (group) => group.matcher === '' && group.hooks?.[0]?.command === 'agentpresence hook claude-code',
+      (group) => group.matcher === '' && group.hooks?.[0]?.command === 'agent-presence hook claude-code',
     )
     assert.equal(ours.length, 1, event)
   }
@@ -188,12 +188,12 @@ test('install detects all 3 agents, second run is a no-op, uninstall preserves u
   const codex = JSON.parse(await readFile(codexPath, 'utf8'))
   for (const event of ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop', 'SessionEnd']) {
     const ours = codex.hooks[event].filter(
-      (group) => group.matcher === '' && group.hooks?.[0]?.command === 'agentpresence hook codex',
+      (group) => group.matcher === '' && group.hooks?.[0]?.command === 'agent-presence hook codex',
     )
     assert.equal(ours.length, 1, event)
   }
 
-  const opencodeTarget = join(home, '.config', 'opencode', 'plugins', 'agentpresence')
+  const opencodeTarget = join(home, '.config', 'opencode', 'plugins', 'agent-presence')
   assert.deepEqual((await readdir(opencodeTarget)).sort(), ['index.ts', 'socket-client.mjs'])
   assert.equal(
     await readFile(join(home, '.config', 'opencode', 'plugins', 'user-plugin', 'index.ts'), 'utf8'),
@@ -232,13 +232,13 @@ test('install detects all 3 agents, second run is a no-op, uninstall preserves u
   assert.match(uninstallOut, /OpenCode/)
 
   const claudeAfterText = await readFile(claudePath, 'utf8')
-  assert.equal(claudeAfterText.includes('agentpresence hook claude-code'), false)
+  assert.equal(claudeAfterText.includes('agent-presence hook claude-code'), false)
   const claudeAfter = JSON.parse(claudeAfterText)
   assert.deepEqual(claudeAfter, originalClaude)
   assert.equal(claudeAfterText, JSON.stringify(originalClaude, null, 2) + '\n')
 
   const codexAfterText = await readFile(codexPath, 'utf8')
-  assert.equal(codexAfterText.includes('agentpresence hook codex'), false)
+  assert.equal(codexAfterText.includes('agent-presence hook codex'), false)
 
   assert.equal(existsSync(opencodeTarget), false)
   assert.equal(
@@ -283,7 +283,7 @@ test('doctor reports invalid config and the built-in client ID', async (t) => {
 test('installer aborts corrupt Claude config, keeps it untouched, and still installs Codex', async (t) => {
   const root = await tempRoot()
   const { home, env } = await makeEnv(root)
-  const socketPath = agentpresenceSocketPath(env, process.platform)
+  const socketPath = agentPresenceSocketPath(env, process.platform)
   cleanup(t, root, env)
 
   await mkdir(join(home, '.claude'), { recursive: true })
@@ -299,14 +299,14 @@ test('installer aborts corrupt Claude config, keeps it untouched, and still inst
   assert.match(output, /Codex/)
   assert.equal(await readFile(claudePath, 'utf8'), corrupt)
   const codexText = await readFile(join(home, '.codex', 'hooks.json'), 'utf8')
-  assert.equal(codexText.includes('agentpresence hook codex'), true)
+  assert.equal(codexText.includes('agent-presence hook codex'), true)
 })
 
 test('hook command prints {} and exits 0, forwards a fixture Event, and drops malformed stdin', async (t) => {
   const root = await tempRoot()
   const { env } = await makeEnv(root)
   await mkdir(env.XDG_RUNTIME_DIR, { recursive: true })
-  const socketPath = agentpresenceSocketPath(env, process.platform)
+  const socketPath = agentPresenceSocketPath(env, process.platform)
   const lines = []
   const server = net.createServer((socket) => {
     let buffer = ''
@@ -379,12 +379,12 @@ test('install honors CODEX_HOME for hooks and uninstall', async (t) => {
   const install = await runCli(['install'], env)
   assert.equal(install.code, 0, install.stdout + install.stderr)
   const hooksPath = join(customHome, 'hooks.json')
-  assert.equal((await readFile(hooksPath, 'utf8')).includes('agentpresence hook codex'), true)
+  assert.equal((await readFile(hooksPath, 'utf8')).includes('agent-presence hook codex'), true)
   assert.equal(existsSync(join(home, '.codex')), false)
 
   const uninstall = await runCli(['uninstall'], env)
   assert.equal(uninstall.code, 0, uninstall.stdout + uninstall.stderr)
-  assert.equal((await readFile(hooksPath, 'utf8')).includes('agentpresence hook codex'), false)
+  assert.equal((await readFile(hooksPath, 'utf8')).includes('agent-presence hook codex'), false)
 })
 
 test('on/off flip config.enabled and off stops the daemon and ignores Hook Events', async (t) => {
@@ -404,7 +404,7 @@ test('on/off flip config.enabled and off stops the daemon and ignores Hook Event
   assert.match(status.stdout + status.stderr, /Daemon:\s*not running/i)
 
   await mkdir(env.XDG_RUNTIME_DIR, { recursive: true })
-  const socketPath = agentpresenceSocketPath(env, process.platform)
+  const socketPath = agentPresenceSocketPath(env, process.platform)
   const lines = []
   const server = net.createServer((socket) => {
     socket.on('data', (chunk) => {

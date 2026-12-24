@@ -23,9 +23,9 @@ const card = {
 
 async function makeSocketPath(t) {
   if (process.platform === 'win32') {
-    return `\\\\.\\pipe\\agentpresence-test-${process.pid}-${randomUUID()}`
+    return `\\\\.\\pipe\\agent-presence-test-${process.pid}-${randomUUID()}`
   }
-  const dir = await mkdtemp(join(tmpdir(), 'agentpresence-discord-'))
+  const dir = await mkdtemp(join(tmpdir(), 'agent-presence-discord-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   return join(dir, 'discord-ipc-0')
 }
@@ -53,7 +53,7 @@ test('connect handshakes on first working candidate and setActivity sends SET_AC
   assert.equal(client.connected, false)
 
   const missing = process.platform === 'win32'
-    ? `\\\\.\\pipe\\agentpresence-missing-${randomUUID()}`
+    ? `\\\\.\\pipe\\agent-presence-missing-${randomUUID()}`
     : join(path, '..', 'missing.sock')
   const ok = await client.connect([missing, path])
   assert.equal(ok, true)

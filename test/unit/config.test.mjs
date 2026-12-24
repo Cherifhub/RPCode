@@ -72,9 +72,9 @@ test('resolveConfig falls back to defaults for missing or invalid raw input', ()
 test('environment overrides client id, IPC path, and disable flag', () => {
   const raw = { enabled: true, clientId: 'file-id', discordIpcPath: '/file.sock', shareModel: true }
   const cfg = resolveConfig(raw, {
-    AGENTPRESENCE_CLIENT_ID: 'env-id',
+    AGENT_PRESENCE_CLIENT_ID: 'env-id',
     DISCORD_IPC_PATH: '/env.sock',
-    AGENTPRESENCE_DISABLED: '1',
+    AGENT_PRESENCE_DISABLED: '1',
   })
   assert.equal(cfg.clientId, 'env-id')
   assert.equal(cfg.discordIpcPath, '/env.sock')
@@ -85,13 +85,13 @@ test('environment overrides client id, IPC path, and disable flag', () => {
 test('empty env values do not override, and disabled flag only turns off', () => {
   const cfg = resolveConfig(
     { clientId: 'file-id', discordIpcPath: '/file.sock', enabled: false },
-    { AGENTPRESENCE_CLIENT_ID: '', DISCORD_IPC_PATH: '', AGENTPRESENCE_DISABLED: '0' },
+    { AGENT_PRESENCE_CLIENT_ID: '', DISCORD_IPC_PATH: '', AGENT_PRESENCE_DISABLED: '0' },
   )
   assert.equal(cfg.clientId, 'file-id')
   assert.equal(cfg.discordIpcPath, '/file.sock')
   assert.equal(cfg.enabled, false)
 
-  const enabled = resolveConfig(undefined, { AGENTPRESENCE_CLIENT_ID: 'env-id', DISCORD_IPC_PATH: '/env.sock' })
+  const enabled = resolveConfig(undefined, { AGENT_PRESENCE_CLIENT_ID: 'env-id', DISCORD_IPC_PATH: '/env.sock' })
   assert.equal(enabled.enabled, true)
   assert.equal(enabled.clientId, 'env-id')
   assert.equal(enabled.discordIpcPath, '/env.sock')
@@ -100,6 +100,6 @@ test('empty env values do not override, and disabled flag only turns off', () =>
 test('resolveConfig does not mutate raw input', () => {
   const raw = { clientId: 'abc', shareTool: true, unknown: 1 }
   const snapshot = JSON.stringify(raw)
-  resolveConfig(raw, { AGENTPRESENCE_CLIENT_ID: 'override' })
+  resolveConfig(raw, { AGENT_PRESENCE_CLIENT_ID: 'override' })
   assert.equal(JSON.stringify(raw), snapshot)
 })

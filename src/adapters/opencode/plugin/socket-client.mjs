@@ -20,35 +20,35 @@ function trimPosix(value) {
   return trimmed.length > 0 ? trimmed : "/"
 }
 
-export function agentpresenceConfigPath(env = process.env, platform = process.platform) {
+export function agentPresenceConfigPath(env = process.env, platform = process.platform) {
   if (platform === "win32") {
     const base = nonEmpty(env.APPDATA) ?? join(os.homedir(), "AppData", "Roaming")
-    return `${base.replace(/[\\/]+$/, "")}\\agentpresence\\config.json`
+    return `${base.replace(/[\\/]+$/, "")}\\agent-presence\\config.json`
   }
   const xdg = nonEmpty(env.XDG_CONFIG_HOME)
-  if (xdg !== null) return `${trimPosix(xdg)}/agentpresence/config.json`
+  if (xdg !== null) return `${trimPosix(xdg)}/agent-presence/config.json`
   const home = nonEmpty(env.HOME) ?? os.homedir()
-  return `${home.replace(/\/+$/, "")}/.config/agentpresence/config.json`
+  return `${home.replace(/\/+$/, "")}/.config/agent-presence/config.json`
 }
 
 export function isDisabled(options = {}) {
   const env = options.env ?? process.env
   const platform = options.platform ?? process.platform
-  if (env.AGENTPRESENCE_DISABLED === "1") return true
+  if (env.AGENT_PRESENCE_DISABLED === "1") return true
   try {
-    const raw = JSON.parse(readFileSync(agentpresenceConfigPath(env, platform), "utf8"))
+    const raw = JSON.parse(readFileSync(agentPresenceConfigPath(env, platform), "utf8"))
     return raw !== null && typeof raw === "object" && !Array.isArray(raw) && raw.enabled === false
   } catch {
     return false
   }
 }
 
-export function agentpresenceSocketPath(env = process.env, platform = process.platform) {
-  if (platform === "win32") return "\\\\.\\pipe\\agentpresence"
+export function agentPresenceSocketPath(env = process.env, platform = process.platform) {
+  if (platform === "win32") return "\\\\.\\pipe\\agent-presence"
   const runtime = nonEmpty(env.XDG_RUNTIME_DIR)
-  if (runtime !== null) return `${trimPosix(runtime)}/agentpresence.sock`
+  if (runtime !== null) return `${trimPosix(runtime)}/agent-presence.sock`
   const home = nonEmpty(env.HOME) ?? os.homedir()
-  return `${home.replace(/\/+$/, "")}/.local/share/agentpresence/agentpresence.sock`
+  return `${home.replace(/\/+$/, "")}/.local/share/agent-presence/agent-presence.sock`
 }
 
 function sendLine(socketPath, event, timeoutMs) {
@@ -120,9 +120,9 @@ function findAgentPresence(env, platform) {
             .filter((ext) => ext.length > 0)
         : [""]
     const names = []
-    for (const ext of extensions) names.push(`agentpresence${platform === "win32" ? ext.toLowerCase() : ext}`)
+    for (const ext of extensions) names.push(`agent-presence${platform === "win32" ? ext.toLowerCase() : ext}`)
     if (platform === "win32") {
-      for (const ext of extensions) names.push(`agentpresence${ext}`)
+      for (const ext of extensions) names.push(`agent-presence${ext}`)
     }
 
     for (const rawDir of directories) {
@@ -165,7 +165,7 @@ export async function sendEvent(event, options = {}) {
   try {
     const env = options.env ?? process.env
     const platform = options.platform ?? process.platform
-    const socketPath = options.socketPath ?? agentpresenceSocketPath(env, platform)
+    const socketPath = options.socketPath ?? agentPresenceSocketPath(env, platform)
 
     if (await sendLine(socketPath, event, SEND_TIMEOUT_MS)) return true
     if (options.spawn === false) return false
